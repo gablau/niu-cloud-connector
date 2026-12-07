@@ -112,6 +112,32 @@ client.createSessionToken({
         console.log("\tBattery " + batteries.compartmentB.bmsId + ": grade " + batteries.compartmentB.gradeBattery + "%");
     }
 
+    console.log("Get vehicle detail ...");
+    return result.client.getVehicleDetail({
+        sn: vehicles[0].sn
+    });
+
+}).then(function(result) {
+
+    console.log("\tModel: " + result.result.sku_name + ", batteries: " + result.result.battery_nums);
+
+    console.log("Get battery info (v5) ...");
+    return result.client.getBatteryInfoV5({
+        sn: vehicles[0].sn
+    });
+
+}).then(function(result) {
+
+    [ "batteryA", "batteryB", "batteryC" ].forEach(function(name) {
+        var battery = result.result[name];
+
+        if ((undefined !== battery) && (null !== battery)) {
+            console.log("\t" + name + " " + battery.bms_id + ": SOC " + battery.battery_charging + "%, " +
+                battery.battery_cycle + " cycles, " + battery.battery_temperature + " C, " +
+                (battery.battery_total_mileage / 1000) + " km");
+        }
+    });
+
     console.log("Get motor info ...");
     return result.client.getMotorInfo({
         sn: vehicles[0].sn
@@ -150,6 +176,75 @@ client.createSessionToken({
 }).then(function(result) {
 
     console.log("Current firmware version: " + result.result.version);
+
+    console.log("Get update info ...");
+    return result.client.getUpdateInfo({
+        sn: vehicles[0].sn
+    });
+
+}).then(function(result) {
+
+    console.log("\tUpdate info received.");
+
+    console.log("Get ride statistics ...");
+    return result.client.getRideStat({
+        sn: vehicles[0].sn
+    });
+
+}).then(function(result) {
+
+    console.log("\tMileage this week: " + (Number(result.result.mileage_this_week) / 1000) + " km, last week: " + (Number(result.result.mileage_last_week) / 1000) + " km");
+
+    console.log("Get tire pressure ...");
+    return result.client.getTirePressure({
+        sn: vehicles[0].sn
+    });
+
+}).then(function(result) {
+
+    if ((null !== result.result) && ("object" === typeof result.result) && (result.result.front)) {
+        console.log("\tFront: " + result.result.front.pressure + " / rear: " + result.result.rear.pressure);
+    } else {
+        console.log("\tNo tire gauge available.");
+    }
+
+    console.log("Get power status ...");
+    return result.client.getPowerStatus({
+        sn: vehicles[0].sn
+    });
+
+}).then(function(result) {
+
+    console.log("\tPower status: " + result.result.status);
+
+    console.log("Get battery history ...");
+    return result.client.getBatteryHistory({
+        sn: vehicles[0].sn
+    });
+
+}).then(function(result) {
+
+    var current = result.result.current_list || [];
+    var history = result.result.history_list || [];
+    console.log("\tBatteries in use: " + current.length + ", former: " + history.length);
+
+    console.log("Get vehicle condition ...");
+    return result.client.getVehicleCondition({
+        sn: vehicles[0].sn
+    });
+
+}).then(function(result) {
+
+    console.log("\tCondition cards: " + (result.result.items || []).length);
+
+    console.log("Get unread messages ...");
+    return result.client.getUnreadMessages({
+        sn: vehicles[0].sn
+    });
+
+}).then(function(result) {
+
+    console.log("\tUnread messages: " + result.result.unReadCount);
 
     console.log("Get smart service status ...");
     return result.client.getSmartServiceStatus({

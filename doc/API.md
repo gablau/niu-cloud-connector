@@ -15,6 +15,8 @@
 <dd></dd>
 <dt><a href="#Vehicles">Vehicles</a> : <code>Promise</code></dt>
 <dd></dd>
+<dt><a href="#VehicleDetail">VehicleDetail</a> : <code>Promise</code></dt>
+<dd></dd>
 <dt><a href="#VehiclePos">VehiclePos</a> : <code>Promise</code></dt>
 <dd></dd>
 <dt><a href="#OverallTally">OverallTally</a> : <code>Promise</code></dt>
@@ -24,6 +26,10 @@
 <dt><a href="#CompartmentBatteryInfo">CompartmentBatteryInfo</a> : <code>Object</code></dt>
 <dd></dd>
 <dt><a href="#BatteryInfo">BatteryInfo</a> : <code>Promise</code></dt>
+<dd></dd>
+<dt><a href="#BatteryInfoV5Battery">BatteryInfoV5Battery</a> : <code>Object</code></dt>
+<dd></dd>
+<dt><a href="#BatteryInfoV5">BatteryInfoV5</a> : <code>Promise</code></dt>
 <dd></dd>
 <dt><a href="#CompartmentBatteryInfoHealth">CompartmentBatteryInfoHealth</a> : <code>Object</code></dt>
 <dd></dd>
@@ -55,6 +61,22 @@
 <dd></dd>
 <dt><a href="#SmartServiceStatus">SmartServiceStatus</a> : <code>Promise</code></dt>
 <dd></dd>
+<dt><a href="#RideStat">RideStat</a> : <code>Promise</code></dt>
+<dd></dd>
+<dt><a href="#TireGauge">TireGauge</a> : <code>Object</code></dt>
+<dd></dd>
+<dt><a href="#TirePressure">TirePressure</a> : <code>Promise</code></dt>
+<dd></dd>
+<dt><a href="#PowerStatus">PowerStatus</a> : <code>Promise</code></dt>
+<dd></dd>
+<dt><a href="#BatteryHistoryItem">BatteryHistoryItem</a> : <code>Object</code></dt>
+<dd></dd>
+<dt><a href="#BatteryHistory">BatteryHistory</a> : <code>Promise</code></dt>
+<dd></dd>
+<dt><a href="#VehicleCondition">VehicleCondition</a> : <code>Promise</code></dt>
+<dd></dd>
+<dt><a href="#UnreadMessages">UnreadMessages</a> : <code>Promise</code></dt>
+<dd></dd>
 </dl>
 
 <a name="niuCloudConnector"></a>
@@ -78,10 +100,12 @@ NIU cloud connector
         * [.createSessionToken(options)](#niuCloudConnector.Client+createSessionToken) ⇒ [<code>Token</code>](#Token)
         * [.setSessionToken(options)](#niuCloudConnector.Client+setSessionToken) ⇒ <code>Promise</code>
         * [.getVehicles()](#niuCloudConnector.Client+getVehicles) ⇒ [<code>Vehicles</code>](#Vehicles)
-        * [.getVehiclePos(options)](#niuCloudConnector.Client+getVehiclePos) ⇒ [<code>VehiclePos</code>](#VehiclePos)
+        * [.getVehicleDetail(options)](#niuCloudConnector.Client+getVehicleDetail) ⇒ [<code>VehicleDetail</code>](#VehicleDetail)
+        * ~~[.getVehiclePos(options)](#niuCloudConnector.Client+getVehiclePos) ⇒ [<code>VehiclePos</code>](#VehiclePos)~~
         * [.getOverallTally(options)](#niuCloudConnector.Client+getOverallTally) ⇒ [<code>OverallTally</code>](#OverallTally)
-        * [.getTrackDetail(options)](#niuCloudConnector.Client+getTrackDetail) ⇒ [<code>TrackDetail</code>](#TrackDetail)
+        * ~~[.getTrackDetail(options)](#niuCloudConnector.Client+getTrackDetail) ⇒ [<code>TrackDetail</code>](#TrackDetail)~~
         * [.getBatteryInfo(options)](#niuCloudConnector.Client+getBatteryInfo) ⇒ [<code>BatteryInfo</code>](#BatteryInfo)
+        * [.getBatteryInfoV5(options)](#niuCloudConnector.Client+getBatteryInfoV5) ⇒ [<code>BatteryInfoV5</code>](#BatteryInfoV5)
         * [.getBatteryHealth(options)](#niuCloudConnector.Client+getBatteryHealth) ⇒ [<code>BatteryInfoHealth</code>](#BatteryInfoHealth)
         * [.getBatteryChart(options)](#niuCloudConnector.Client+getBatteryChart) ⇒ [<code>BatteryChart</code>](#BatteryChart)
         * [.getCyclingStatistics(options)](#niuCloudConnector.Client+getCyclingStatistics) ⇒ [<code>CyclingStatistics</code>](#CyclingStatistics)
@@ -92,6 +116,12 @@ NIU cloud connector
         * [.getFirmwareVersion(options)](#niuCloudConnector.Client+getFirmwareVersion) ⇒ [<code>FirmwareVersion</code>](#FirmwareVersion)
         * [.getUpdateInfo(options)](#niuCloudConnector.Client+getUpdateInfo) ⇒ [<code>UpdateInfo</code>](#UpdateInfo)
         * [.getSmartServiceStatus(options)](#niuCloudConnector.Client+getSmartServiceStatus) ⇒ [<code>SmartServiceStatus</code>](#SmartServiceStatus)
+        * [.getRideStat(options)](#niuCloudConnector.Client+getRideStat) ⇒ [<code>RideStat</code>](#RideStat)
+        * [.getTirePressure(options)](#niuCloudConnector.Client+getTirePressure) ⇒ [<code>TirePressure</code>](#TirePressure)
+        * [.getPowerStatus(options)](#niuCloudConnector.Client+getPowerStatus) ⇒ [<code>PowerStatus</code>](#PowerStatus)
+        * [.getBatteryHistory(options)](#niuCloudConnector.Client+getBatteryHistory) ⇒ [<code>BatteryHistory</code>](#BatteryHistory)
+        * [.getVehicleCondition(options)](#niuCloudConnector.Client+getVehicleCondition) ⇒ [<code>VehicleCondition</code>](#VehicleCondition)
+        * [.getUnreadMessages(options)](#niuCloudConnector.Client+getUnreadMessages) ⇒ [<code>UnreadMessages</code>](#UnreadMessages)
     * [.AccountBaseUrl](#niuCloudConnector.AccountBaseUrl)
     * [.AppApiBaseUrl](#niuCloudConnector.AppApiBaseUrl)
     * [.DefaultRequestTimeout](#niuCloudConnector.DefaultRequestTimeout)
@@ -118,10 +148,12 @@ NIU cloud connector
     * [.createSessionToken(options)](#niuCloudConnector.Client+createSessionToken) ⇒ [<code>Token</code>](#Token)
     * [.setSessionToken(options)](#niuCloudConnector.Client+setSessionToken) ⇒ <code>Promise</code>
     * [.getVehicles()](#niuCloudConnector.Client+getVehicles) ⇒ [<code>Vehicles</code>](#Vehicles)
-    * [.getVehiclePos(options)](#niuCloudConnector.Client+getVehiclePos) ⇒ [<code>VehiclePos</code>](#VehiclePos)
+    * [.getVehicleDetail(options)](#niuCloudConnector.Client+getVehicleDetail) ⇒ [<code>VehicleDetail</code>](#VehicleDetail)
+    * ~~[.getVehiclePos(options)](#niuCloudConnector.Client+getVehiclePos) ⇒ [<code>VehiclePos</code>](#VehiclePos)~~
     * [.getOverallTally(options)](#niuCloudConnector.Client+getOverallTally) ⇒ [<code>OverallTally</code>](#OverallTally)
-    * [.getTrackDetail(options)](#niuCloudConnector.Client+getTrackDetail) ⇒ [<code>TrackDetail</code>](#TrackDetail)
+    * ~~[.getTrackDetail(options)](#niuCloudConnector.Client+getTrackDetail) ⇒ [<code>TrackDetail</code>](#TrackDetail)~~
     * [.getBatteryInfo(options)](#niuCloudConnector.Client+getBatteryInfo) ⇒ [<code>BatteryInfo</code>](#BatteryInfo)
+    * [.getBatteryInfoV5(options)](#niuCloudConnector.Client+getBatteryInfoV5) ⇒ [<code>BatteryInfoV5</code>](#BatteryInfoV5)
     * [.getBatteryHealth(options)](#niuCloudConnector.Client+getBatteryHealth) ⇒ [<code>BatteryInfoHealth</code>](#BatteryInfoHealth)
     * [.getBatteryChart(options)](#niuCloudConnector.Client+getBatteryChart) ⇒ [<code>BatteryChart</code>](#BatteryChart)
     * [.getCyclingStatistics(options)](#niuCloudConnector.Client+getCyclingStatistics) ⇒ [<code>CyclingStatistics</code>](#CyclingStatistics)
@@ -132,6 +164,12 @@ NIU cloud connector
     * [.getFirmwareVersion(options)](#niuCloudConnector.Client+getFirmwareVersion) ⇒ [<code>FirmwareVersion</code>](#FirmwareVersion)
     * [.getUpdateInfo(options)](#niuCloudConnector.Client+getUpdateInfo) ⇒ [<code>UpdateInfo</code>](#UpdateInfo)
     * [.getSmartServiceStatus(options)](#niuCloudConnector.Client+getSmartServiceStatus) ⇒ [<code>SmartServiceStatus</code>](#SmartServiceStatus)
+    * [.getRideStat(options)](#niuCloudConnector.Client+getRideStat) ⇒ [<code>RideStat</code>](#RideStat)
+    * [.getTirePressure(options)](#niuCloudConnector.Client+getTirePressure) ⇒ [<code>TirePressure</code>](#TirePressure)
+    * [.getPowerStatus(options)](#niuCloudConnector.Client+getPowerStatus) ⇒ [<code>PowerStatus</code>](#PowerStatus)
+    * [.getBatteryHistory(options)](#niuCloudConnector.Client+getBatteryHistory) ⇒ [<code>BatteryHistory</code>](#BatteryHistory)
+    * [.getVehicleCondition(options)](#niuCloudConnector.Client+getVehicleCondition) ⇒ [<code>VehicleCondition</code>](#VehicleCondition)
+    * [.getUnreadMessages(options)](#niuCloudConnector.Client+getUnreadMessages) ⇒ [<code>UnreadMessages</code>](#UnreadMessages)
 
 <a name="new_niuCloudConnector.Client_new"></a>
 
@@ -165,13 +203,13 @@ The NIU app version, which the niu-cloud-connector is derrived from.
 <a name="niuCloudConnector.Client+_userAgent"></a>
 
 #### client.\_userAgent
-User agent, used in HTTP request header.
+User agent, used in HTTP request header.Same format as the NIU app, but without device model and Android version.
 
 **Kind**: instance property of [<code>Client</code>](#niuCloudConnector.Client)  
 <a name="niuCloudConnector.Client+_appId"></a>
 
 #### client.\_appId
-APP id
+APP id used by the NIU app outside of China (international release).The NIU app for China (domestic release) uses "niu_ktdrr960" instead.Note: the account and app API base URLs of this library are the internationalones (-fk hosts); the hosts used in China are not verified.
 
 **Kind**: instance property of [<code>Client</code>](#niuCloudConnector.Client)  
 <a name="niuCloudConnector.Client+enableDebugMode"></a>
@@ -226,13 +264,28 @@ Set a previous created session token, to get access to the cloud API.
 <a name="niuCloudConnector.Client+getVehicles"></a>
 
 #### client.getVehicles() ⇒ [<code>Vehicles</code>](#Vehicles)
-Get a list of vehicles.
+Get a list of vehicles.Note, the NIU app uses /v5/scooter/list instead, which has different property names. See also getVehicleDetail().
 
 **Kind**: instance method of [<code>Client</code>](#niuCloudConnector.Client)  
 **Returns**: [<code>Vehicles</code>](#Vehicles) - Vehicles.  
+<a name="niuCloudConnector.Client+getVehicleDetail"></a>
+
+#### client.getVehicleDetail(options) ⇒ [<code>VehicleDetail</code>](#VehicleDetail)
+Get the details of a vehicle, e.g. the number of batteries.Note, the response contains personal data (e.g. the city of the vehicle).
+
+**Kind**: instance method of [<code>Client</code>](#niuCloudConnector.Client)  
+**Returns**: [<code>VehicleDetail</code>](#VehicleDetail) - Vehicle details.  
+
+| Param | Type | Description |
+| --- | --- | --- |
+| options | <code>Object</code> | Options. |
+| options.sn | <code>string</code> | Vehicle serial number. |
+
 <a name="niuCloudConnector.Client+getVehiclePos"></a>
 
-#### client.getVehiclePos(options) ⇒ [<code>VehiclePos</code>](#VehiclePos)
+#### ~~client.getVehiclePos(options) ⇒ [<code>VehiclePos</code>](#VehiclePos)~~
+***The NIU app doesn't use this endpoint anymore. Use getMotorInfoV5() (result.postion) instead.***
+
 Get current position of a vehicle.
 
 **Kind**: instance method of [<code>Client</code>](#niuCloudConnector.Client)  
@@ -258,7 +311,9 @@ Get overall tally of vehicle.
 
 <a name="niuCloudConnector.Client+getTrackDetail"></a>
 
-#### client.getTrackDetail(options) ⇒ [<code>TrackDetail</code>](#TrackDetail)
+#### ~~client.getTrackDetail(options) ⇒ [<code>TrackDetail</code>](#TrackDetail)~~
+***The NIU app doesn't use this endpoint anymore (it uses /v5/track/detail/v3, which provides no data for vehicle tracks).It still works, but the NIU cloud provides only the start and end point (trackItems is null). Use getTrackImage() for the map.***
+
 Get track details.
 
 **Kind**: instance method of [<code>Client</code>](#niuCloudConnector.Client)  
@@ -274,7 +329,7 @@ Get track details.
 <a name="niuCloudConnector.Client+getBatteryInfo"></a>
 
 #### client.getBatteryInfo(options) ⇒ [<code>BatteryInfo</code>](#BatteryInfo)
-Get battery info of vehicle.
+Get battery info of vehicle.Note, it supports max. 2 batteries (compartment A and B). For vehicles with3 batteries use getBatteryInfoV5().
 
 **Kind**: instance method of [<code>Client</code>](#niuCloudConnector.Client)  
 **Returns**: [<code>BatteryInfo</code>](#BatteryInfo) - Battery info.  
@@ -284,10 +339,23 @@ Get battery info of vehicle.
 | options | <code>Object</code> | Options. |
 | options.sn | <code>string</code> | Vehicle serial number. |
 
+<a name="niuCloudConnector.Client+getBatteryInfoV5"></a>
+
+#### client.getBatteryInfoV5(options) ⇒ [<code>BatteryInfoV5</code>](#BatteryInfoV5)
+Get battery info of vehicle, using the v5 API.It supports vehicles with up to 3 batteries (batteryA, batteryB, batteryC)and contains additional data like total mileage per battery and energy consumption.
+
+**Kind**: instance method of [<code>Client</code>](#niuCloudConnector.Client)  
+**Returns**: [<code>BatteryInfoV5</code>](#BatteryInfoV5) - Battery info.  
+
+| Param | Type | Description |
+| --- | --- | --- |
+| options | <code>Object</code> | Options. |
+| options.sn | <code>string</code> | Vehicle serial number. |
+
 <a name="niuCloudConnector.Client+getBatteryHealth"></a>
 
 #### client.getBatteryHealth(options) ⇒ [<code>BatteryInfoHealth</code>](#BatteryInfoHealth)
-Get battery health of vehicle.
+Get battery health of vehicle.Note, it supports max. 2 batteries (compartment A and B).
 
 **Kind**: instance method of [<code>Client</code>](#niuCloudConnector.Client)  
 **Returns**: [<code>BatteryInfoHealth</code>](#BatteryInfoHealth) - Battery info health.  
@@ -309,7 +377,7 @@ Get battery chart data.
 | --- | --- | --- |
 | options | <code>Object</code> | Options. |
 | options.sn | <code>string</code> | Vehicle serial number. |
-| options.bmsId | <code>number</code> | Selects the battery (1: Battery A / 2: Battery B / 3: Battery ???). |
+| options.bmsId | <code>number</code> | Selects the battery: 1: battery A / 2: battery B (vehicles with 2 batteries), 3: vehicles with 1 battery (as the NIU app does). |
 | options.page | <code>number</code> | The page number selects the data. Start always with 1. |
 | options.pageSize | <code>string</code> | 'A' or 'B'. Using 'B' instead of 'A' results in getting more data at once. |
 | options.pageLength | <code>number</code> | [1; 2]. Controls whether the result contains a second array of data. |
@@ -331,7 +399,7 @@ Get riding statistics per day, week or month.
 <a name="niuCloudConnector.Client+getMotorInfo"></a>
 
 #### client.getMotorInfo(options) ⇒ [<code>MotorData</code>](#MotorData)
-Get motor info of vehicle.
+Get motor info of vehicle.Note, the NIU app uses only the v5 API anymore, see getMotorInfoV5().
 
 **Kind**: instance method of [<code>Client</code>](#niuCloudConnector.Client)  
 **Returns**: [<code>MotorData</code>](#MotorData) - Motor data.  
@@ -398,7 +466,7 @@ Get firmware version.
 <a name="niuCloudConnector.Client+getUpdateInfo"></a>
 
 #### client.getUpdateInfo(options) ⇒ [<code>UpdateInfo</code>](#UpdateInfo)
-Get firmware version.
+Get update information (e.g. centre control battery).
 
 **Kind**: instance method of [<code>Client</code>](#niuCloudConnector.Client)  
 **Returns**: [<code>UpdateInfo</code>](#UpdateInfo) - Update information.  
@@ -415,6 +483,84 @@ Get the status of the NIU smart service (cloud subscription) of a vehicle.
 
 **Kind**: instance method of [<code>Client</code>](#niuCloudConnector.Client)  
 **Returns**: [<code>SmartServiceStatus</code>](#SmartServiceStatus) - Smart service status.  
+
+| Param | Type | Description |
+| --- | --- | --- |
+| options | <code>Object</code> | Options. |
+| options.sn | <code>string</code> | Vehicle serial number. |
+
+<a name="niuCloudConnector.Client+getRideStat"></a>
+
+#### client.getRideStat(options) ⇒ [<code>RideStat</code>](#RideStat)
+Get the riding statistics of this and last week.Note: the mileage values may be sent as number or as string.
+
+**Kind**: instance method of [<code>Client</code>](#niuCloudConnector.Client)  
+**Returns**: [<code>RideStat</code>](#RideStat) - Riding statistics.  
+
+| Param | Type | Description |
+| --- | --- | --- |
+| options | <code>Object</code> | Options. |
+| options.sn | <code>string</code> | Vehicle serial number. |
+
+<a name="niuCloudConnector.Client+getTirePressure"></a>
+
+#### client.getTirePressure(options) ⇒ [<code>TirePressure</code>](#TirePressure)
+Get the real time tire pressure and temperature (vehicles with tire gauge).
+
+**Kind**: instance method of [<code>Client</code>](#niuCloudConnector.Client)  
+**Returns**: [<code>TirePressure</code>](#TirePressure) - Tire pressure.  
+
+| Param | Type | Description |
+| --- | --- | --- |
+| options | <code>Object</code> | Options. |
+| options.sn | <code>string</code> | Vehicle serial number. |
+
+<a name="niuCloudConnector.Client+getPowerStatus"></a>
+
+#### client.getPowerStatus(options) ⇒ [<code>PowerStatus</code>](#PowerStatus)
+Get the power status of the vehicle.
+
+**Kind**: instance method of [<code>Client</code>](#niuCloudConnector.Client)  
+**Returns**: [<code>PowerStatus</code>](#PowerStatus) - Power status.  
+
+| Param | Type | Description |
+| --- | --- | --- |
+| options | <code>Object</code> | Options. |
+| options.sn | <code>string</code> | Vehicle serial number. |
+
+<a name="niuCloudConnector.Client+getBatteryHistory"></a>
+
+#### client.getBatteryHistory(options) ⇒ [<code>BatteryHistory</code>](#BatteryHistory)
+Get the current and former batteries of the vehicle.
+
+**Kind**: instance method of [<code>Client</code>](#niuCloudConnector.Client)  
+**Returns**: [<code>BatteryHistory</code>](#BatteryHistory) - Battery history.  
+
+| Param | Type | Description |
+| --- | --- | --- |
+| options | <code>Object</code> | Options. |
+| options.sn | <code>string</code> | Vehicle serial number. |
+
+<a name="niuCloudConnector.Client+getVehicleCondition"></a>
+
+#### client.getVehicleCondition(options) ⇒ [<code>VehicleCondition</code>](#VehicleCondition)
+Get the vehicle condition (diagnosis cards, as shown in the NIU app).
+
+**Kind**: instance method of [<code>Client</code>](#niuCloudConnector.Client)  
+**Returns**: [<code>VehicleCondition</code>](#VehicleCondition) - Vehicle condition.  
+
+| Param | Type | Description |
+| --- | --- | --- |
+| options | <code>Object</code> | Options. |
+| options.sn | <code>string</code> | Vehicle serial number. |
+
+<a name="niuCloudConnector.Client+getUnreadMessages"></a>
+
+#### client.getUnreadMessages(options) ⇒ [<code>UnreadMessages</code>](#UnreadMessages)
+Get the number of unread vehicle messages (e.g. alarms) and the latest message.
+
+**Kind**: instance method of [<code>Client</code>](#niuCloudConnector.Client)  
+**Returns**: [<code>UnreadMessages</code>](#UnreadMessages) - Unread messages.  
 
 | Param | Type | Description |
 | --- | --- | --- |
@@ -533,6 +679,45 @@ Checks whether the URL is a HTTPS URL of a NIU domain.
 | result.features.switch_status | <code>string</code> | ? |
 | result.type | <code>string</code> | Vehicle model, e.g. "NGT  Black with Red Stripes" |
 
+<a name="VehicleDetail"></a>
+
+## VehicleDetail : <code>Promise</code>
+**Kind**: global typedef  
+**Properties**
+
+| Name | Type | Description |
+| --- | --- | --- |
+| client | [<code>Client</code>](#niuCloudConnector.Client) | Client |
+| result | <code>Object</code> | Response data (only the main properties are listed) |
+| result.sn_id | <code>string</code> | Vehicle serial number |
+| result.scooter_name | <code>string</code> | Vehicle name, given by the user |
+| result.sku_name | <code>string</code> | Vehicle model |
+| result.product_type | <code>string</code> | Product type |
+| result.carframe_id | <code>string</code> | Vehicle identification number (VIN) |
+| result.engine_num | <code>string</code> | Engine identification number |
+| result.battery_nums | <code>number</code> | Number of batteries (1, 2 or 3) |
+| result.is_double_battery | <code>boolean</code> | Vehicle has two batteries |
+| result.is_battery_li | <code>boolean</code> | Lithium battery |
+| result.battery_capacity | <code>string</code> | Battery capacity |
+| result.battery_specification | <code>string</code> | Battery specification |
+| result.battery_cycle | <code>number</code> | Battery charging cycles |
+| result.battery_level | <code>number</code> | Battery level in percent |
+| result.estimated_mileage | <code>number</code> | Estimated mileage in km |
+| result.mileage | <code>number</code> | Total mileage |
+| result.BMS_firmware_ver | <code>string</code> | BMS firmware version |
+| result.soft_version | <code>string</code> | Software version |
+| result.device_version | <code>string</code> | Device version |
+| result.scooter_location_city | <code>string</code> | City of the vehicle location (personal data) |
+| result.bind_count | <code>number</code> | Number of bound users |
+| result.bind_date | <code>number</code> | Bind date in unix timestamp epoch format (13 digits) |
+| result.isMaster | <code>boolean</code> | Is the user the vehicle owner |
+| result.features | <code>Array.&lt;Object&gt;</code> | List of features |
+| result.features.featureName | <code>string</code> | Feature name |
+| result.features.isSupport | <code>boolean</code> | Feature is supported |
+| result.features.switch_status | <code>string</code> | Feature switch status |
+| result.speed_unit | <code>string</code> | Speed unit |
+| result.gb_standard | <code>number</code> | ? |
+
 <a name="VehiclePos"></a>
 
 ## VehiclePos : <code>Promise</code>
@@ -624,6 +809,58 @@ Checks whether the URL is a HTTPS URL of a NIU domain.
 | result.centreCtrlBattery | <code>string</code> | Centre control battery |
 | result.batteryDetail | <code>boolean</code> | Battery detail |
 | result.estimatedMileage | <code>number</code> | Estimated mileage in km |
+
+<a name="BatteryInfoV5Battery"></a>
+
+## BatteryInfoV5Battery : <code>Object</code>
+**Kind**: global typedef  
+**Properties**
+
+| Name | Type | Description |
+| --- | --- | --- |
+| bms_id | <code>string</code> | Battery management system identification number |
+| is_connected | <code>boolean</code> | Is battery connected or not |
+| battery_charging | <code>number</code> | State of charge in percent |
+| battery_cycle | <code>string</code> | Charging cycles |
+| battery_total_mileage | <code>number</code> | Total mileage of the battery in m |
+| battery_temperature | <code>number</code> | Battery temperature in degree celsius |
+| temperature_desc | <code>string</code> | Battery temperature status, e.g. "normal" |
+| bms_soh_rt | <code>string</code> | State of health (empty if not supported by the battery) |
+| bms_bat_to_cap | <code>string</code> | ? (empty if not supported by the battery) |
+| bms_self_disc_rt | <code>string</code> | Self discharge rate (empty if not supported by the battery) |
+| bms_accumulated_dc_energy | <code>string</code> | Accumulated discharge energy (empty if not supported by the battery) |
+| bms_accumulated_c_energy | <code>string</code> | Accumulated charge energy (empty if not supported by the battery) |
+| bms_doop_dc_count | <code>string</code> | ? (empty if not supported by the battery) |
+| bms_extreme_dc_timer | <code>string</code> | ? (empty if not supported by the battery) |
+| bms_extreme_c_timer | <code>string</code> | ? (empty if not supported by the battery) |
+| bms_rated_vlt | <code>string</code> | Rated voltage (empty if not supported by the battery) |
+
+<a name="BatteryInfoV5"></a>
+
+## BatteryInfoV5 : <code>Promise</code>
+**Kind**: global typedef  
+**Properties**
+
+| Name | Type | Description |
+| --- | --- | --- |
+| client | [<code>Client</code>](#niuCloudConnector.Client) | Client |
+| result | <code>Object</code> | Response data |
+| result.batteryA | [<code>BatteryInfoV5Battery</code>](#BatteryInfoV5Battery) | Battery A |
+| [result.batteryB] | [<code>BatteryInfoV5Battery</code>](#BatteryInfoV5Battery) | Battery B (vehicles with 2 or 3 batteries) |
+| [result.batteryC] | [<code>BatteryInfoV5Battery</code>](#BatteryInfoV5Battery) | Battery C (vehicles with 3 batteries) |
+| result.battery_total_mileage | <code>string</code> | Total mileage in m |
+| result.dynamic_estimated_mileage | <code>string</code> | Estimated mileage in km, based on the current consumption |
+| result.standard_estimated_mileage | <code>string</code> | Estimated mileage in km, based on the standard consumption |
+| result.current_power_consumption | <code>number</code> | Current power consumption |
+| result.energy_consumption_Wh | <code>number</code> | Energy consumption in Wh |
+| result.energy_consumption_perc | <code>number</code> | Energy consumption in percent |
+| result.last_charge_num | <code>string</code> | State of charge in percent after the last charging |
+| result.last_charge_time | <code>string</code> | Time of the last charging in unix timestamp epoch format (13 digits) |
+| result.slave_battery_charging | <code>number</code> | ? |
+| result.mos_battery_charging | <code>Array.&lt;number&gt;</code> | State of charge history of the last 30 days |
+| result.OH_Km_battery_charging | <code>Array.&lt;number&gt;</code> | State of charge history of the last 100 km |
+| result.battery_cycle_show | <code>boolean</code> | Battery cycles are available |
+| result.battery_temperature_show | <code>boolean</code> | Battery temperature is available |
 
 <a name="CompartmentBatteryInfoHealth"></a>
 
@@ -746,6 +983,7 @@ Checks whether the URL is a HTTPS URL of a NIU domain.
 | result.batteries | <code>Object</code> | Batteries |
 | result.batteries.compartmentA | [<code>CompartmentMotorData</code>](#CompartmentMotorData) | Battery compartment A |
 | [result.batteries.compartmentB] | [<code>CompartmentMotorData</code>](#CompartmentMotorData) | Battery compartment B |
+| [result.batteries.compartmentC] | [<code>CompartmentMotorData</code>](#CompartmentMotorData) | Battery compartment C (vehicles with 3 batteries) |
 | result.leftTime | <code>string</code> | Left time |
 | result.estimatedMileage | <code>number</code> | Estimated mileage in km |
 | result.gpsTimestamp | <code>number</code> | GPS timestamp in unix timestamp epoch format (13 digits) |
@@ -803,6 +1041,7 @@ Checks whether the URL is a HTTPS URL of a NIU domain.
 | result.batteries | <code>Object</code> | Batteries |
 | result.batteries.compartmentA | [<code>CompartmentMotorData</code>](#CompartmentMotorData) | Battery compartment A |
 | [result.batteries.compartmentB] | [<code>CompartmentMotorData</code>](#CompartmentMotorData) | Battery compartment B |
+| [result.batteries.compartmentC] | [<code>CompartmentMotorData</code>](#CompartmentMotorData) | Battery compartment C (vehicles with 3 batteries) |
 | result.leftTime | <code>string</code> | Left time |
 | result.estimatedMileage | <code>number</code> | Estimated mileage in km |
 | result.estimatedMileageRatio | <code>number</code> | ? |
@@ -936,4 +1175,130 @@ Checks whether the URL is a HTTPS URL of a NIU domain.
 | result.remainingTime | <code>number</code> | Remaining days of the smart service |
 | result.svip_deadline | <code>string</code> | End date of the SVIP service (empty if none) |
 | result.vip_type | <code>string</code> | VIP type (empty if none) |
+
+<a name="RideStat"></a>
+
+## RideStat : <code>Promise</code>
+**Kind**: global typedef  
+**Properties**
+
+| Name | Type | Description |
+| --- | --- | --- |
+| client | [<code>Client</code>](#niuCloudConnector.Client) | Client |
+| result | <code>Object</code> | Response data |
+| result.mileage_this_week | <code>number</code> \| <code>string</code> | Mileage of this week in m |
+| result.mileage_last_week | <code>number</code> \| <code>string</code> | Mileage of last week in m |
+| result.mileage_total | <code>number</code> \| <code>string</code> | Total mileage in m |
+| result.rank_change_last_week | <code>string</code> | Ranking change of last week |
+| result.rank_change_num_last_week | <code>number</code> | Ranking change of last week (number) |
+
+<a name="TireGauge"></a>
+
+## TireGauge : <code>Object</code>
+**Kind**: global typedef  
+**Properties**
+
+| Name | Type | Description |
+| --- | --- | --- |
+| id | <code>string</code> | Tire gauge id |
+| lastupdate | <code>number</code> | Last update in unix timestamp epoch format (13 digits) |
+| pressure | <code>number</code> | Tire pressure |
+| temperature | <code>number</code> | Tire temperature |
+| status | [<code>TireStatus</code>](#TireStatus) | Tire status |
+
+<a name="TirePressure"></a>
+
+## TirePressure : <code>Promise</code>
+**Kind**: global typedef  
+**Properties**
+
+| Name | Type | Description |
+| --- | --- | --- |
+| client | [<code>Client</code>](#niuCloudConnector.Client) | Client |
+| result | <code>Object</code> | Response data |
+| result.front | [<code>TireGauge</code>](#TireGauge) | Front tire |
+| result.rear | [<code>TireGauge</code>](#TireGauge) | Rear tire |
+| result.setting | <code>Object</code> | Alarm thresholds |
+| result.setting.pressure_high | <code>number</code> | Max. tire pressure |
+| result.setting.pressure_low | <code>number</code> | Min. tire pressure |
+| result.setting.temperature_high | <code>number</code> | Max. tire temperature |
+| result.setting.temperature_low | <code>number</code> | Min. tire temperature |
+
+<a name="PowerStatus"></a>
+
+## PowerStatus : <code>Promise</code>
+**Kind**: global typedef  
+**Properties**
+
+| Name | Type | Description |
+| --- | --- | --- |
+| client | [<code>Client</code>](#niuCloudConnector.Client) | Client |
+| result | <code>Object</code> | Response data |
+| result.status | <code>boolean</code> | Power status of the vehicle |
+
+<a name="BatteryHistoryItem"></a>
+
+## BatteryHistoryItem : <code>Object</code>
+**Kind**: global typedef  
+**Properties**
+
+| Name | Type | Description |
+| --- | --- | --- |
+| id | <code>string</code> | Identification number |
+| bms_id | <code>string</code> | Battery management system identification number |
+| sku | <code>string</code> | Battery SKU |
+| battery_type | <code>string</code> | Battery type |
+| product_time | <code>string</code> | Production time |
+| first_used_time | <code>number</code> | First usage in unix timestamp epoch format |
+| end_used_time | <code>number</code> | End of usage in unix timestamp epoch format |
+
+<a name="BatteryHistory"></a>
+
+## BatteryHistory : <code>Promise</code>
+**Kind**: global typedef  
+**Properties**
+
+| Name | Type | Description |
+| --- | --- | --- |
+| client | [<code>Client</code>](#niuCloudConnector.Client) | Client |
+| result | <code>Object</code> | Response data |
+| result.current_list | [<code>Array.&lt;BatteryHistoryItem&gt;</code>](#BatteryHistoryItem) | Batteries currently used |
+| result.history_list | [<code>Array.&lt;BatteryHistoryItem&gt;</code>](#BatteryHistoryItem) | Batteries used before (may be null) |
+
+<a name="VehicleCondition"></a>
+
+## VehicleCondition : <code>Promise</code>
+**Kind**: global typedef  
+**Properties**
+
+| Name | Type | Description |
+| --- | --- | --- |
+| client | [<code>Client</code>](#niuCloudConnector.Client) | Client |
+| result | <code>Object</code> | Response data |
+| result.items | <code>Array.&lt;Object&gt;</code> | Condition cards, as shown in the NIU app |
+| result.items.id | <code>string</code> | Card id |
+| result.items.desc | <code>string</code> | Card description |
+| result.items.datas | <code>\*</code> | Card data |
+| result.items.child_card | <code>\*</code> | Sub cards |
+| result.items.support | <code>boolean</code> | Card is supported by the vehicle |
+
+<a name="UnreadMessages"></a>
+
+## UnreadMessages : <code>Promise</code>
+**Kind**: global typedef  
+**Properties**
+
+| Name | Type | Description |
+| --- | --- | --- |
+| client | [<code>Client</code>](#niuCloudConnector.Client) | Client |
+| result | <code>Object</code> | Response data |
+| result.unReadCount | <code>number</code> | Number of unread messages |
+| result.cardMsgTitle | <code>string</code> | Title of the latest message |
+| result.cardMsgInfo | <code>string</code> | Text of the latest message |
+| result.cardMsgType | <code>number</code> | Type of the latest message |
+| result.cardMsgTime | <code>number</code> | Time of the latest message in unix timestamp epoch format (13 digits) |
+| result.cardMsgNo | <code>string</code> | Number of the latest message |
+| result.cardMsgStatus | <code>string</code> | Status of the latest message |
+| result.isSentryMsg | <code>boolean</code> | Latest message is a sentry (alarm) message |
+| result.canSetNoPush | <code>boolean</code> | Push notifications can be disabled |
 

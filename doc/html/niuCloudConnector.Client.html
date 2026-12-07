@@ -212,7 +212,7 @@
 
 
 <div class="description">
-    APP id
+    APP id used by the NIU app outside of China (international release).The NIU app for China (domestic release) uses "niu_ktdrr960" instead.Note: the account and app API base URLs of this library are the internationalones (-fk hosts); the hosts used in China are not verified.
 </div>
 
 
@@ -250,7 +250,7 @@
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="index.js.html">index.js</a>, <a href="index.js.html#line94">line 94</a>
+        <a href="index.js.html">index.js</a>, <a href="index.js.html#line100">line 100</a>
     </li></ul></dd>
     
 
@@ -460,7 +460,7 @@
 
 
 <div class="description">
-    User agent, used in HTTP request header.
+    User agent, used in HTTP request header.Same format as the NIU app, but without device model and Android version.
 </div>
 
 
@@ -498,7 +498,7 @@
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="index.js.html">index.js</a>, <a href="index.js.html#line91">line 91</a>
+        <a href="index.js.html">index.js</a>, <a href="index.js.html#line93">line 93</a>
     </li></ul></dd>
     
 
@@ -699,7 +699,7 @@
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="index.js.html">index.js</a>, <a href="index.js.html#line260">line 260</a>
+        <a href="index.js.html">index.js</a>, <a href="index.js.html#line266">line 266</a>
     </li></ul></dd>
     
 
@@ -858,7 +858,7 @@
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="index.js.html">index.js</a>, <a href="index.js.html#line183">line 183</a>
+        <a href="index.js.html">index.js</a>, <a href="index.js.html#line189">line 189</a>
     </li></ul></dd>
     
 
@@ -1019,7 +1019,7 @@
 
             
 
-            <td class="description last">Selects the battery (1: Battery A / 2: Battery B / 3: Battery ???).</td>
+            <td class="description last">Selects the battery: 1: battery A / 2: battery B (vehicles with 2 batteries), 3: vehicles with 1 battery (as the NIU app does).</td>
         </tr>
 
     
@@ -1136,7 +1136,7 @@
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="index.js.html">index.js</a>, <a href="index.js.html#line824">line 824</a>
+        <a href="index.js.html">index.js</a>, <a href="index.js.html#line995">line 995</a>
     </li></ul></dd>
     
 
@@ -1202,7 +1202,7 @@
 
 
 <div class="description">
-    Get battery health of vehicle.
+    Get battery health of vehicle.Note, it supports max. 2 batteries (compartment A and B).
 </div>
 
 
@@ -1344,7 +1344,7 @@
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="index.js.html">index.js</a>, <a href="index.js.html#line771">line 771</a>
+        <a href="index.js.html">index.js</a>, <a href="index.js.html#line942">line 942</a>
     </li></ul></dd>
     
 
@@ -1402,7 +1402,7 @@
     
 
     
-    <h4 class="name" id="getBatteryInfo"><span class="type-signature"></span>getBatteryInfo<span class="signature">(options)</span><span class="type-signature"> &rarr; {<a href="global.html#BatteryInfo">BatteryInfo</a>}</span></h4>
+    <h4 class="name" id="getBatteryHistory"><span class="type-signature"></span>getBatteryHistory<span class="signature">(options)</span><span class="type-signature"> &rarr; {<a href="global.html#BatteryHistory">BatteryHistory</a>}</span></h4>
     
 
     
@@ -1410,7 +1410,7 @@
 
 
 <div class="description">
-    Get battery info of vehicle.
+    Get the current and former batteries of the vehicle.
 </div>
 
 
@@ -1552,7 +1552,215 @@
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="index.js.html">index.js</a>, <a href="index.js.html#line713">line 713</a>
+        <a href="index.js.html">index.js</a>, <a href="index.js.html#line1819">line 1819</a>
+    </li></ul></dd>
+    
+
+    
+
+    
+
+    
+</dl>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<h5>Returns:</h5>
+
+        
+<div class="param-desc">
+    Battery history.
+</div>
+
+
+
+<dl>
+    <dt>
+        Type
+    </dt>
+    <dd>
+        
+<span class="param-type"><a href="global.html#BatteryHistory">BatteryHistory</a></span>
+
+
+    </dd>
+</dl>
+
+    
+
+
+
+
+
+        
+            
+
+    
+
+    
+    <h4 class="name" id="getBatteryInfo"><span class="type-signature"></span>getBatteryInfo<span class="signature">(options)</span><span class="type-signature"> &rarr; {<a href="global.html#BatteryInfo">BatteryInfo</a>}</span></h4>
+    
+
+    
+
+
+
+<div class="description">
+    Get battery info of vehicle.Note, it supports max. 2 batteries (compartment A and B). For vehicles with3 batteries use getBatteryInfoV5().
+</div>
+
+
+
+
+
+
+
+
+
+    <h5>Parameters:</h5>
+    
+
+<table class="params">
+    <thead>
+    <tr>
+        
+        <th>Name</th>
+        
+
+        <th>Type</th>
+
+        
+
+        
+
+        <th class="last">Description</th>
+    </tr>
+    </thead>
+
+    <tbody>
+    
+
+        <tr>
+            
+                <td class="name"><code>options</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">Object</span>
+
+
+            
+            </td>
+
+            
+
+            
+
+            <td class="description last">Options.
+                <h6>Properties</h6>
+                
+
+<table class="params">
+    <thead>
+    <tr>
+        
+        <th>Name</th>
+        
+
+        <th>Type</th>
+
+        
+
+        
+
+        <th class="last">Description</th>
+    </tr>
+    </thead>
+
+    <tbody>
+    
+
+        <tr>
+            
+                <td class="name"><code>sn</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">string</span>
+
+
+            
+            </td>
+
+            
+
+            
+
+            <td class="description last">Vehicle serial number.</td>
+        </tr>
+
+    
+    </tbody>
+</table>
+
+            </td>
+        </tr>
+
+    
+    </tbody>
+</table>
+
+
+
+
+
+
+<dl class="details">
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+    <dt class="tag-source">Source:</dt>
+    <dd class="tag-source"><ul class="dummy"><li>
+        <a href="index.js.html">index.js</a>, <a href="index.js.html#line801">line 801</a>
     </li></ul></dd>
     
 
@@ -1593,6 +1801,214 @@
     <dd>
         
 <span class="param-type"><a href="global.html#BatteryInfo">BatteryInfo</a></span>
+
+
+    </dd>
+</dl>
+
+    
+
+
+
+
+
+        
+            
+
+    
+
+    
+    <h4 class="name" id="getBatteryInfoV5"><span class="type-signature"></span>getBatteryInfoV5<span class="signature">(options)</span><span class="type-signature"> &rarr; {<a href="global.html#BatteryInfoV5">BatteryInfoV5</a>}</span></h4>
+    
+
+    
+
+
+
+<div class="description">
+    Get battery info of vehicle, using the v5 API.It supports vehicles with up to 3 batteries (batteryA, batteryB, batteryC)and contains additional data like total mileage per battery and energy consumption.
+</div>
+
+
+
+
+
+
+
+
+
+    <h5>Parameters:</h5>
+    
+
+<table class="params">
+    <thead>
+    <tr>
+        
+        <th>Name</th>
+        
+
+        <th>Type</th>
+
+        
+
+        
+
+        <th class="last">Description</th>
+    </tr>
+    </thead>
+
+    <tbody>
+    
+
+        <tr>
+            
+                <td class="name"><code>options</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">Object</span>
+
+
+            
+            </td>
+
+            
+
+            
+
+            <td class="description last">Options.
+                <h6>Properties</h6>
+                
+
+<table class="params">
+    <thead>
+    <tr>
+        
+        <th>Name</th>
+        
+
+        <th>Type</th>
+
+        
+
+        
+
+        <th class="last">Description</th>
+    </tr>
+    </thead>
+
+    <tbody>
+    
+
+        <tr>
+            
+                <td class="name"><code>sn</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">string</span>
+
+
+            
+            </td>
+
+            
+
+            
+
+            <td class="description last">Vehicle serial number.</td>
+        </tr>
+
+    
+    </tbody>
+</table>
+
+            </td>
+        </tr>
+
+    
+    </tbody>
+</table>
+
+
+
+
+
+
+<dl class="details">
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+    <dt class="tag-source">Source:</dt>
+    <dd class="tag-source"><ul class="dummy"><li>
+        <a href="index.js.html">index.js</a>, <a href="index.js.html#line879">line 879</a>
+    </li></ul></dd>
+    
+
+    
+
+    
+
+    
+</dl>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<h5>Returns:</h5>
+
+        
+<div class="param-desc">
+    Battery info.
+</div>
+
+
+
+<dl>
+    <dt>
+        Type
+    </dt>
+    <dd>
+        
+<span class="param-type"><a href="global.html#BatteryInfoV5">BatteryInfoV5</a></span>
 
 
     </dd>
@@ -1803,7 +2219,7 @@
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="index.js.html">index.js</a>, <a href="index.js.html#line906">line 906</a>
+        <a href="index.js.html">index.js</a>, <a href="index.js.html#line1077">line 1077</a>
     </li></ul></dd>
     
 
@@ -2011,7 +2427,7 @@
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="index.js.html">index.js</a>, <a href="index.js.html#line1375">line 1375</a>
+        <a href="index.js.html">index.js</a>, <a href="index.js.html#line1548">line 1548</a>
     </li></ul></dd>
     
 
@@ -2077,7 +2493,7 @@
 
 
 <div class="description">
-    Get motor info of vehicle.
+    Get motor info of vehicle.Note, the NIU app uses only the v5 API anymore, see getMotorInfoV5().
 </div>
 
 
@@ -2219,7 +2635,7 @@
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="index.js.html">index.js</a>, <a href="index.js.html#line994">line 994</a>
+        <a href="index.js.html">index.js</a>, <a href="index.js.html#line1167">line 1167</a>
     </li></ul></dd>
     
 
@@ -2427,7 +2843,7 @@
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="index.js.html">index.js</a>, <a href="index.js.html#line1104">line 1104</a>
+        <a href="index.js.html">index.js</a>, <a href="index.js.html#line1278">line 1278</a>
     </li></ul></dd>
     
 
@@ -2635,7 +3051,7 @@
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="index.js.html">index.js</a>, <a href="index.js.html#line573">line 573</a>
+        <a href="index.js.html">index.js</a>, <a href="index.js.html#line657">line 657</a>
     </li></ul></dd>
     
 
@@ -2676,6 +3092,422 @@
     <dd>
         
 <span class="param-type"><a href="global.html#OverallTally">OverallTally</a></span>
+
+
+    </dd>
+</dl>
+
+    
+
+
+
+
+
+        
+            
+
+    
+
+    
+    <h4 class="name" id="getPowerStatus"><span class="type-signature"></span>getPowerStatus<span class="signature">(options)</span><span class="type-signature"> &rarr; {<a href="global.html#PowerStatus">PowerStatus</a>}</span></h4>
+    
+
+    
+
+
+
+<div class="description">
+    Get the power status of the vehicle.
+</div>
+
+
+
+
+
+
+
+
+
+    <h5>Parameters:</h5>
+    
+
+<table class="params">
+    <thead>
+    <tr>
+        
+        <th>Name</th>
+        
+
+        <th>Type</th>
+
+        
+
+        
+
+        <th class="last">Description</th>
+    </tr>
+    </thead>
+
+    <tbody>
+    
+
+        <tr>
+            
+                <td class="name"><code>options</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">Object</span>
+
+
+            
+            </td>
+
+            
+
+            
+
+            <td class="description last">Options.
+                <h6>Properties</h6>
+                
+
+<table class="params">
+    <thead>
+    <tr>
+        
+        <th>Name</th>
+        
+
+        <th>Type</th>
+
+        
+
+        
+
+        <th class="last">Description</th>
+    </tr>
+    </thead>
+
+    <tbody>
+    
+
+        <tr>
+            
+                <td class="name"><code>sn</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">string</span>
+
+
+            
+            </td>
+
+            
+
+            
+
+            <td class="description last">Vehicle serial number.</td>
+        </tr>
+
+    
+    </tbody>
+</table>
+
+            </td>
+        </tr>
+
+    
+    </tbody>
+</table>
+
+
+
+
+
+
+<dl class="details">
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+    <dt class="tag-source">Source:</dt>
+    <dd class="tag-source"><ul class="dummy"><li>
+        <a href="index.js.html">index.js</a>, <a href="index.js.html#line1788">line 1788</a>
+    </li></ul></dd>
+    
+
+    
+
+    
+
+    
+</dl>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<h5>Returns:</h5>
+
+        
+<div class="param-desc">
+    Power status.
+</div>
+
+
+
+<dl>
+    <dt>
+        Type
+    </dt>
+    <dd>
+        
+<span class="param-type"><a href="global.html#PowerStatus">PowerStatus</a></span>
+
+
+    </dd>
+</dl>
+
+    
+
+
+
+
+
+        
+            
+
+    
+
+    
+    <h4 class="name" id="getRideStat"><span class="type-signature"></span>getRideStat<span class="signature">(options)</span><span class="type-signature"> &rarr; {<a href="global.html#RideStat">RideStat</a>}</span></h4>
+    
+
+    
+
+
+
+<div class="description">
+    Get the riding statistics of this and last week.Note: the mileage values may be sent as number or as string.
+</div>
+
+
+
+
+
+
+
+
+
+    <h5>Parameters:</h5>
+    
+
+<table class="params">
+    <thead>
+    <tr>
+        
+        <th>Name</th>
+        
+
+        <th>Type</th>
+
+        
+
+        
+
+        <th class="last">Description</th>
+    </tr>
+    </thead>
+
+    <tbody>
+    
+
+        <tr>
+            
+                <td class="name"><code>options</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">Object</span>
+
+
+            
+            </td>
+
+            
+
+            
+
+            <td class="description last">Options.
+                <h6>Properties</h6>
+                
+
+<table class="params">
+    <thead>
+    <tr>
+        
+        <th>Name</th>
+        
+
+        <th>Type</th>
+
+        
+
+        
+
+        <th class="last">Description</th>
+    </tr>
+    </thead>
+
+    <tbody>
+    
+
+        <tr>
+            
+                <td class="name"><code>sn</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">string</span>
+
+
+            
+            </td>
+
+            
+
+            
+
+            <td class="description last">Vehicle serial number.</td>
+        </tr>
+
+    
+    </tbody>
+</table>
+
+            </td>
+        </tr>
+
+    
+    </tbody>
+</table>
+
+
+
+
+
+
+<dl class="details">
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+    <dt class="tag-source">Source:</dt>
+    <dd class="tag-source"><ul class="dummy"><li>
+        <a href="index.js.html">index.js</a>, <a href="index.js.html#line1735">line 1735</a>
+    </li></ul></dd>
+    
+
+    
+
+    
+
+    
+</dl>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<h5>Returns:</h5>
+
+        
+<div class="param-desc">
+    Riding statistics.
+</div>
+
+
+
+<dl>
+    <dt>
+        Type
+    </dt>
+    <dd>
+        
+<span class="param-type"><a href="global.html#RideStat">RideStat</a></span>
 
 
     </dd>
@@ -2843,7 +3675,7 @@
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="index.js.html">index.js</a>, <a href="index.js.html#line1473">line 1473</a>
+        <a href="index.js.html">index.js</a>, <a href="index.js.html#line1648">line 1648</a>
     </li></ul></dd>
     
 
@@ -2884,6 +3716,214 @@
     <dd>
         
 <span class="param-type"><a href="global.html#SmartServiceStatus">SmartServiceStatus</a></span>
+
+
+    </dd>
+</dl>
+
+    
+
+
+
+
+
+        
+            
+
+    
+
+    
+    <h4 class="name" id="getTirePressure"><span class="type-signature"></span>getTirePressure<span class="signature">(options)</span><span class="type-signature"> &rarr; {<a href="global.html#TirePressure">TirePressure</a>}</span></h4>
+    
+
+    
+
+
+
+<div class="description">
+    Get the real time tire pressure and temperature (vehicles with tire gauge).
+</div>
+
+
+
+
+
+
+
+
+
+    <h5>Parameters:</h5>
+    
+
+<table class="params">
+    <thead>
+    <tr>
+        
+        <th>Name</th>
+        
+
+        <th>Type</th>
+
+        
+
+        
+
+        <th class="last">Description</th>
+    </tr>
+    </thead>
+
+    <tbody>
+    
+
+        <tr>
+            
+                <td class="name"><code>options</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">Object</span>
+
+
+            
+            </td>
+
+            
+
+            
+
+            <td class="description last">Options.
+                <h6>Properties</h6>
+                
+
+<table class="params">
+    <thead>
+    <tr>
+        
+        <th>Name</th>
+        
+
+        <th>Type</th>
+
+        
+
+        
+
+        <th class="last">Description</th>
+    </tr>
+    </thead>
+
+    <tbody>
+    
+
+        <tr>
+            
+                <td class="name"><code>sn</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">string</span>
+
+
+            
+            </td>
+
+            
+
+            
+
+            <td class="description last">Vehicle serial number.</td>
+        </tr>
+
+    
+    </tbody>
+</table>
+
+            </td>
+        </tr>
+
+    
+    </tbody>
+</table>
+
+
+
+
+
+
+<dl class="details">
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+    <dt class="tag-source">Source:</dt>
+    <dd class="tag-source"><ul class="dummy"><li>
+        <a href="index.js.html">index.js</a>, <a href="index.js.html#line1769">line 1769</a>
+    </li></ul></dd>
+    
+
+    
+
+    
+
+    
+</dl>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<h5>Returns:</h5>
+
+        
+<div class="param-desc">
+    Tire pressure.
+</div>
+
+
+
+<dl>
+    <dt>
+        Type
+    </dt>
+    <dd>
+        
+<span class="param-type"><a href="global.html#TirePressure">TirePressure</a></span>
 
 
     </dd>
@@ -3085,6 +4125,8 @@
     
 
     
+        <dt class="important tag-deprecated">Deprecated:</dt><dd><ul class="dummy"><li>The NIU app doesn't use this endpoint anymore (it uses /v5/track/detail/v3, which provides no data for vehicle tracks).It still works, but the NIU cloud provides only the start and end point (trackItems is null). Use getTrackImage() for the map.</li></ul></dd>
+    
 
     
 
@@ -3097,7 +4139,7 @@
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="index.js.html">index.js</a>, <a href="index.js.html#line630">line 630</a>
+        <a href="index.js.html">index.js</a>, <a href="index.js.html#line717">line 717</a>
     </li></ul></dd>
     
 
@@ -3305,7 +4347,7 @@
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="index.js.html">index.js</a>, <a href="index.js.html#line1255">line 1255</a>
+        <a href="index.js.html">index.js</a>, <a href="index.js.html#line1428">line 1428</a>
     </li></ul></dd>
     
 
@@ -3559,7 +4601,7 @@
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="index.js.html">index.js</a>, <a href="index.js.html#line1165">line 1165</a>
+        <a href="index.js.html">index.js</a>, <a href="index.js.html#line1339">line 1339</a>
     </li></ul></dd>
     
 
@@ -3617,7 +4659,7 @@
     
 
     
-    <h4 class="name" id="getUpdateInfo"><span class="type-signature"></span>getUpdateInfo<span class="signature">(options)</span><span class="type-signature"> &rarr; {<a href="global.html#UpdateInfo">UpdateInfo</a>}</span></h4>
+    <h4 class="name" id="getUnreadMessages"><span class="type-signature"></span>getUnreadMessages<span class="signature">(options)</span><span class="type-signature"> &rarr; {<a href="global.html#UnreadMessages">UnreadMessages</a>}</span></h4>
     
 
     
@@ -3625,7 +4667,7 @@
 
 
 <div class="description">
-    Get firmware version.
+    Get the number of unread vehicle messages (e.g. alarms) and the latest message.
 </div>
 
 
@@ -3767,7 +4809,215 @@
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="index.js.html">index.js</a>, <a href="index.js.html#line1421">line 1421</a>
+        <a href="index.js.html">index.js</a>, <a href="index.js.html#line1870">line 1870</a>
+    </li></ul></dd>
+    
+
+    
+
+    
+
+    
+</dl>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<h5>Returns:</h5>
+
+        
+<div class="param-desc">
+    Unread messages.
+</div>
+
+
+
+<dl>
+    <dt>
+        Type
+    </dt>
+    <dd>
+        
+<span class="param-type"><a href="global.html#UnreadMessages">UnreadMessages</a></span>
+
+
+    </dd>
+</dl>
+
+    
+
+
+
+
+
+        
+            
+
+    
+
+    
+    <h4 class="name" id="getUpdateInfo"><span class="type-signature"></span>getUpdateInfo<span class="signature">(options)</span><span class="type-signature"> &rarr; {<a href="global.html#UpdateInfo">UpdateInfo</a>}</span></h4>
+    
+
+    
+
+
+
+<div class="description">
+    Get update information (e.g. centre control battery).
+</div>
+
+
+
+
+
+
+
+
+
+    <h5>Parameters:</h5>
+    
+
+<table class="params">
+    <thead>
+    <tr>
+        
+        <th>Name</th>
+        
+
+        <th>Type</th>
+
+        
+
+        
+
+        <th class="last">Description</th>
+    </tr>
+    </thead>
+
+    <tbody>
+    
+
+        <tr>
+            
+                <td class="name"><code>options</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">Object</span>
+
+
+            
+            </td>
+
+            
+
+            
+
+            <td class="description last">Options.
+                <h6>Properties</h6>
+                
+
+<table class="params">
+    <thead>
+    <tr>
+        
+        <th>Name</th>
+        
+
+        <th>Type</th>
+
+        
+
+        
+
+        <th class="last">Description</th>
+    </tr>
+    </thead>
+
+    <tbody>
+    
+
+        <tr>
+            
+                <td class="name"><code>sn</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">string</span>
+
+
+            
+            </td>
+
+            
+
+            
+
+            <td class="description last">Vehicle serial number.</td>
+        </tr>
+
+    
+    </tbody>
+</table>
+
+            </td>
+        </tr>
+
+    
+    </tbody>
+</table>
+
+
+
+
+
+
+<dl class="details">
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+    <dt class="tag-source">Source:</dt>
+    <dd class="tag-source"><ul class="dummy"><li>
+        <a href="index.js.html">index.js</a>, <a href="index.js.html#line1595">line 1595</a>
     </li></ul></dd>
     
 
@@ -3808,6 +5058,422 @@
     <dd>
         
 <span class="param-type"><a href="global.html#UpdateInfo">UpdateInfo</a></span>
+
+
+    </dd>
+</dl>
+
+    
+
+
+
+
+
+        
+            
+
+    
+
+    
+    <h4 class="name" id="getVehicleCondition"><span class="type-signature"></span>getVehicleCondition<span class="signature">(options)</span><span class="type-signature"> &rarr; {<a href="global.html#VehicleCondition">VehicleCondition</a>}</span></h4>
+    
+
+    
+
+
+
+<div class="description">
+    Get the vehicle condition (diagnosis cards, as shown in the NIU app).
+</div>
+
+
+
+
+
+
+
+
+
+    <h5>Parameters:</h5>
+    
+
+<table class="params">
+    <thead>
+    <tr>
+        
+        <th>Name</th>
+        
+
+        <th>Type</th>
+
+        
+
+        
+
+        <th class="last">Description</th>
+    </tr>
+    </thead>
+
+    <tbody>
+    
+
+        <tr>
+            
+                <td class="name"><code>options</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">Object</span>
+
+
+            
+            </td>
+
+            
+
+            
+
+            <td class="description last">Options.
+                <h6>Properties</h6>
+                
+
+<table class="params">
+    <thead>
+    <tr>
+        
+        <th>Name</th>
+        
+
+        <th>Type</th>
+
+        
+
+        
+
+        <th class="last">Description</th>
+    </tr>
+    </thead>
+
+    <tbody>
+    
+
+        <tr>
+            
+                <td class="name"><code>sn</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">string</span>
+
+
+            
+            </td>
+
+            
+
+            
+
+            <td class="description last">Vehicle serial number.</td>
+        </tr>
+
+    
+    </tbody>
+</table>
+
+            </td>
+        </tr>
+
+    
+    </tbody>
+</table>
+
+
+
+
+
+
+<dl class="details">
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+    <dt class="tag-source">Source:</dt>
+    <dd class="tag-source"><ul class="dummy"><li>
+        <a href="index.js.html">index.js</a>, <a href="index.js.html#line1843">line 1843</a>
+    </li></ul></dd>
+    
+
+    
+
+    
+
+    
+</dl>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<h5>Returns:</h5>
+
+        
+<div class="param-desc">
+    Vehicle condition.
+</div>
+
+
+
+<dl>
+    <dt>
+        Type
+    </dt>
+    <dd>
+        
+<span class="param-type"><a href="global.html#VehicleCondition">VehicleCondition</a></span>
+
+
+    </dd>
+</dl>
+
+    
+
+
+
+
+
+        
+            
+
+    
+
+    
+    <h4 class="name" id="getVehicleDetail"><span class="type-signature"></span>getVehicleDetail<span class="signature">(options)</span><span class="type-signature"> &rarr; {<a href="global.html#VehicleDetail">VehicleDetail</a>}</span></h4>
+    
+
+    
+
+
+
+<div class="description">
+    Get the details of a vehicle, e.g. the number of batteries.Note, the response contains personal data (e.g. the city of the vehicle).
+</div>
+
+
+
+
+
+
+
+
+
+    <h5>Parameters:</h5>
+    
+
+<table class="params">
+    <thead>
+    <tr>
+        
+        <th>Name</th>
+        
+
+        <th>Type</th>
+
+        
+
+        
+
+        <th class="last">Description</th>
+    </tr>
+    </thead>
+
+    <tbody>
+    
+
+        <tr>
+            
+                <td class="name"><code>options</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">Object</span>
+
+
+            
+            </td>
+
+            
+
+            
+
+            <td class="description last">Options.
+                <h6>Properties</h6>
+                
+
+<table class="params">
+    <thead>
+    <tr>
+        
+        <th>Name</th>
+        
+
+        <th>Type</th>
+
+        
+
+        
+
+        <th class="last">Description</th>
+    </tr>
+    </thead>
+
+    <tbody>
+    
+
+        <tr>
+            
+                <td class="name"><code>sn</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">string</span>
+
+
+            
+            </td>
+
+            
+
+            
+
+            <td class="description last">Vehicle serial number.</td>
+        </tr>
+
+    
+    </tbody>
+</table>
+
+            </td>
+        </tr>
+
+    
+    </tbody>
+</table>
+
+
+
+
+
+
+<dl class="details">
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+    <dt class="tag-source">Source:</dt>
+    <dd class="tag-source"><ul class="dummy"><li>
+        <a href="index.js.html">index.js</a>, <a href="index.js.html#line564">line 564</a>
+    </li></ul></dd>
+    
+
+    
+
+    
+
+    
+</dl>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<h5>Returns:</h5>
+
+        
+<div class="param-desc">
+    Vehicle details.
+</div>
+
+
+
+<dl>
+    <dt>
+        Type
+    </dt>
+    <dd>
+        
+<span class="param-type"><a href="global.html#VehicleDetail">VehicleDetail</a></span>
 
 
     </dd>
@@ -3963,6 +5629,8 @@
     
 
     
+        <dt class="important tag-deprecated">Deprecated:</dt><dd><ul class="dummy"><li>The NIU app doesn't use this endpoint anymore. Use getMotorInfoV5() (result.postion) instead.</li></ul></dd>
+    
 
     
 
@@ -3975,7 +5643,7 @@
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="index.js.html">index.js</a>, <a href="index.js.html#line527">line 527</a>
+        <a href="index.js.html">index.js</a>, <a href="index.js.html#line611">line 611</a>
     </li></ul></dd>
     
 
@@ -4041,7 +5709,7 @@
 
 
 <div class="description">
-    Get a list of vehicles.
+    Get a list of vehicles.Note, the NIU app uses /v5/scooter/list instead, which has different property names. See also getVehicleDetail().
 </div>
 
 
@@ -4085,7 +5753,7 @@
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="index.js.html">index.js</a>, <a href="index.js.html#line490">line 490</a>
+        <a href="index.js.html">index.js</a>, <a href="index.js.html#line503">line 503</a>
     </li></ul></dd>
     
 
@@ -4244,7 +5912,7 @@
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="index.js.html">index.js</a>, <a href="index.js.html#line193">line 193</a>
+        <a href="index.js.html">index.js</a>, <a href="index.js.html#line199">line 199</a>
     </li></ul></dd>
     
 
@@ -4430,7 +6098,7 @@
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="index.js.html">index.js</a>, <a href="index.js.html#line329">line 329</a>
+        <a href="index.js.html">index.js</a>, <a href="index.js.html#line337">line 337</a>
     </li></ul></dd>
     
 
@@ -4504,7 +6172,7 @@
 <br class="clear">
 
 <footer>
-    Documentation generated by <a href="https://github.com/jsdoc/jsdoc">JSDoc 4.0.5</a> on Mon Dec 07 2026 12:12:35 GMT+0100 (Ora standard dell’Europa centrale)
+    Documentation generated by <a href="https://github.com/jsdoc/jsdoc">JSDoc 4.0.5</a> on Mon Dec 07 2026 12:42:52 GMT+0100 (Ora standard dell’Europa centrale)
 </footer>
 
 <script> prettyPrint(); </script>

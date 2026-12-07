@@ -6,11 +6,26 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-12-07
+
+### Breaking changes
+- Minimum Node version is 22.0.0
+- Error messages changed: e.g. "Bad request." is now "Bad request (HTTP xxx).", and login, JSON and NIU cloud errors are no longer reported as "Fetch error."
+- The session token (`client._token`) is no longer enumerable
+
 ### Added
 - `getMotorInfoV5()`: motor info from the v5 API, with additional data (tires, head light, charging time, dash cam, ...)
 - `getTrackImage()`: downloads the map image of a track (`track_thumb`), only from NIU HTTPS hosts, without session token
 - `getCyclingStatistics()`: riding statistics per day, week or month (last 30 periods)
 - `getSmartServiceStatus()`: end date and remaining days of the NIU smart service
+- `getVehicleDetail()`: vehicle details, e.g. the number of batteries (`battery_nums`)
+- `getBatteryInfoV5()`: battery info of vehicles with up to 3 batteries (`batteryA`, `batteryB`, `batteryC`)
+- `getRideStat()`: mileage of this week, last week and total
+- `getTirePressure()`: real time tire pressure and temperature
+- `getPowerStatus()`: power status of the vehicle
+- `getBatteryHistory()`: batteries currently used and used before
+- `getVehicleCondition()`: vehicle condition cards, as shown in the NIU app
+- `getUnreadMessages()`: number of unread vehicle messages and the latest message
 - Test script reads the credentials from the environment (`NIU_ACCOUNT`, `NIU_PASSWORD`), e.g. `node --env-file=.env test/test.js`
 
 ### Security
@@ -31,6 +46,16 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 ### Changed
 - Increased minimum Node version to 22.0.0 (Node 18 and 20 are end of life)
 - Debug mode documentation warns that responses contain personal data
+- `getOverallTally()` and `getBatteryChart()` use the v5 API (`/v5/motor/overallTally`, `/v5/scooter/battery/chart`), like the current NIU app; the response is unchanged
+- JSDoc: battery compartment C for vehicles with 3 batteries, `getBatteryInfo()`/`getBatteryHealth()` support max. 2 batteries
+- `jsdoc` and `jsdoc-to-markdown` added as devDependencies, documentation regenerated
+- Requests aligned with the NIU app 5.12.2: login, `getFirmwareVersion()` and `getUpdateInfo()` are sent form URL encoded, the session token is no longer sent in the body of `getTracks()` and `getTrackDetail()`
+- User agent in the NIU app format (`manager/5.12.2 ...`) and app id of the international NIU app (`niu_8xt1afu6`); the app id of the NIU app for China (`niu_ktdrr960`) is noted in the source
+- README (usage, functions, security notes, test) and security policy updated
+
+### Deprecated
+- `getVehiclePos()`: not used by the NIU app anymore, use `getMotorInfoV5()` (`postion`)
+- `getTrackDetail()`: not used by the NIU app anymore, the track points are always empty
 
 ## [1.2.0] - 2025-04-10
 
@@ -55,6 +80,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 - Original source code from [**niu-cloud-connector**](https://github.com/BlueAndi/niu-cloud-connector) by [Andreas Merkle](https://github.com/BlueAndi)
 
 
-[Unreleased]: https://github.com/gablau/niu-cloud-connector/compare/1.2.0...HEAD
+[Unreleased]: https://github.com/gablau/niu-cloud-connector/compare/2.0.0...HEAD
+[2.0.0]: https://github.com/gablau/niu-cloud-connector/compare/1.2.0...2.0.0
 [1.2.0]: https://github.com/gablau/niu-cloud-connector/compare/1.1.0...1.2.0
 [1.1.0]: https://github.com/gablau/niu-cloud-connector/compare/1.0.0...1.1.0
