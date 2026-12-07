@@ -6,6 +6,13 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+### Added
+- `getMotorInfoV5()`: motor info from the v5 API, with additional data (tires, head light, charging time, dash cam, ...)
+- `getTrackImage()`: downloads the map image of a track (`track_thumb`), only from NIU HTTPS hosts, without session token
+- `getCyclingStatistics()`: riding statistics per day, week or month (last 30 periods)
+- `getSmartServiceStatus()`: end date and remaining days of the NIU smart service
+- Test script reads the credentials from the environment (`NIU_ACCOUNT`, `NIU_PASSWORD`), e.g. `node --env-file=.env test/test.js`
+
 ### Security
 - `createSessionToken()` no longer modifies the caller's options object (the password MD5 hash was left in it)
 - Session token is no longer enumerable, so it is not leaked when a client, result or error object is serialized or logged
@@ -18,6 +25,8 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 - Error description from the NIU cloud (`desc`, then `message`, then `trace`) is reported correctly
 - Missing access token in the login response is detected
 - JSDoc of the response types: properties are documented under `result`, as they are returned (based on the upstream fix)
+- JSDoc: track `ridingtime` is in seconds, track `id`/`date` and v3 `isFortificationOn` are numbers, `trackItems` may be null
+- Test script no longer crashes when the NIU cloud sends no track points, and no longer prints the whole session token
 
 ### Changed
 - Increased minimum Node version to 22.0.0 (Node 18 and 20 are end of life)

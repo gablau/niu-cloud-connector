@@ -1,11 +1,16 @@
 /** NIU cloud client, used to access the NIU cloud. */
 const niuCloudConnector = require("../index");
 
-/** EMail address / Username */
-var account = "";
+/** EMail address / Username, taken from the environment (never commit credentials). */
+var account = process.env.NIU_ACCOUNT || "";
 
-/** Password */
-var password = "";
+/** Password, taken from the environment (never commit credentials). */
+var password = process.env.NIU_PASSWORD || "";
+
+if ((0 === account.length) || (0 === password.length)) {
+    console.log("Please set NIU_ACCOUNT and NIU_PASSWORD, e.g. in a .env file and run: node --env-file=.env test/test.js");
+    process.exit(1);
+}
 
 
 /** Client to access the NIU cloud */
@@ -22,7 +27,8 @@ client.createSessionToken({
     password: password
 }).then(function(result) {
 
-    console.log("\tSession token created: " + result.result);
+    /* Don't print the whole token, it grants access to the account. */
+    console.log("\tSession token created: " + result.result.substring(0, 6) + "...");
 
     console.log("Get vehicles ...");
     return result.client.getVehicles();
@@ -115,6 +121,18 @@ client.createSessionToken({
 
     console.log("\tCurrent speed: " + result.result.nowSpeed);
 
+    console.log("Get motor info (v5) ...");
+    return result.client.getMotorInfoV5({
+        sn: vehicles[0].sn
+    });
+
+}).then(function(result) {
+
+    console.log("\tLock status: " + result.result.lockStatus);
+    console.log("\tTire pressure front/rear: " + result.result.front_wheel_pressure + " / " + result.result.back_wheel_pressure);
+    console.log("\tHead light: " + result.result.head_light_status);
+    console.log("\tCharging time: " + result.result.charging_time);
+
     console.log("Get overall tally ...");
     return result.client.getOverallTally({
         sn: vehicles[0].sn
@@ -132,6 +150,32 @@ client.createSessionToken({
 }).then(function(result) {
 
     console.log("Current firmware version: " + result.result.version);
+
+    console.log("Get smart service status ...");
+    return result.client.getSmartServiceStatus({
+        sn: vehicles[0].sn
+    });
+
+}).then(function(result) {
+
+    console.log("\tSmart service until " + result.result.deadline + " (" + result.result.remainingTime + " days left)");
+
+    console.log("Get cycling statistics (week) ...");
+    return result.client.getCyclingStatistics({
+        sn: vehicles[0].sn,
+        period: "week"
+    });
+
+}).then(function(result) {
+
+    var items = result.result.items;
+
+    if (0 === items.length) {
+        console.log("\tNo statistics available.");
+    } else {
+        console.log("\tCurrent week " + items[0].date + ": " + items[0].everdayMileage + " km, " +
+            (items[0].ridingTime / 60).toFixed(0) + " min, avg. " + items[0].AvgSpeed + " km/h, max. " + items[0].maxSpeed + " km/h");
+    }
 
     console.log("Get a track ...");
     return result.client.getTracks({
@@ -155,7 +199,7 @@ client.createSessionToken({
         console.log("\t\tEnd time    : " + endTime.toString());
         console.log("\t\tDistance    : " + track.distance / 1000 + " km");
         console.log("\t\tAvg. speed  : " + track.avespeed + " km/h");
-        console.log("\t\tRiding time : " + track.ridingtime / 60 + " h");
+        console.log("\t\tRiding time : " + (track.ridingtime / 60).toFixed(1) + " min");
 
         console.log("Get a track detail ...");
         return result.client.getTrackDetail({
@@ -166,7 +210,13 @@ client.createSessionToken({
 
             var index       = 0;
             var trackItems  = result.result.trackItems;
-        
+
+            /* The NIU cloud may send no track points (trackItems is null). */
+            if (!Array.isArray(trackItems) || (0 === trackItems.length)) {
+                console.log("\tNo track points available.");
+                return;
+            }
+
             for(index = 0; index < trackItems.length; ++index) {
         
                 console.log("\tItem #" + (index + 1));
@@ -174,6 +224,16 @@ client.createSessionToken({
                 console.log("\t\tLatitude: " + trackItems[index].lat);
             }
 
+        }).then(function() {
+
+            console.log("Get a track image ...");
+            return result.client.getTrackImage({
+                url: track.track_thumb
+            });
+
+        }).then(function(result) {
+
+            console.log("\tTrack image: " + result.result.contentType + ", " + result.result.data.length + " byte");
         });
     }
 

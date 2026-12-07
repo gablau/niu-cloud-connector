@@ -24,6 +24,40 @@ niuCloudConnector.AppApiBaseUrl     = "https://app-api-fk.niu.com";
 niuCloudConnector.DefaultRequestTimeout = 30000;
 
 /**
+ * Domains, a track image may be downloaded from (incl. their subdomains).
+ */
+niuCloudConnector.TrackImageDomains = [ "niu.com", "niucache.com" ];
+
+/**
+ * Max. size of a track image in byte.
+ */
+niuCloudConnector.TrackImageMaxSize = 10 * 1024 * 1024;
+
+/**
+ * Checks whether the URL is a HTTPS URL of a NIU domain.
+ *
+ * @param {URL} url - URL to check.
+ *
+ * @returns {boolean} If trusted, it will return true otherwise false.
+ */
+niuCloudConnector.isTrustedImageUrl = function(url) {
+    var hostname = url.hostname.toLowerCase();
+
+    if ("https:" !== url.protocol) {
+        return false;
+    }
+
+    /* No credentials in the URL. */
+    if (("" !== url.username) || ("" !== url.password)) {
+        return false;
+    }
+
+    return niuCloudConnector.TrackImageDomains.some(function(domain) {
+        return (hostname === domain) || hostname.endsWith("." + domain);
+    });
+};
+
+/**
  * NIU cloud connector client.
  * 
  * @class
@@ -569,7 +603,7 @@ niuCloudConnector.Client.prototype.getOverallTally = function(options) {
  * @typedef {Promise} TrackDetail
  * @property {niuCloudConnector.Client} client                 - Client
  * @property {Object}                   result                 - Response data
- * @property {Object[]}                 result.trackItems      - Track items (end point at index 0)
+ * @property {?Object[]}                result.trackItems      - Track items (end point at index 0), may be null if the NIU cloud provides no track points
  * @property {number}                   result.trackItems.lng  - Longitude in decimal degree (WGS 84)
  * @property {number}                   result.trackItems.lat  - Latitude in decimal degree (WGS 84)
  * @property {number}                   result.trackItems.date - Date in unix timestamp epoch format (13 digits)
@@ -836,6 +870,78 @@ niuCloudConnector.Client.prototype.getBatteryChart = function(options) {
 };
 
 /**
+ * Riding statistics periods and their NIU cloud "sortby" value.
+ */
+niuCloudConnector.CyclingStatisticsPeriods = {
+    day: 1,
+    week: 2,
+    month: 3
+};
+
+/**
+ * @typedef {Object} CyclingStatisticsItem
+ * @property {string}   date            - Day "yyyymmdd" or period "yyyymmdd/yyyymmdd" (week, month)
+ * @property {string}   everdayMileage  - Mileage in km (numeric string)
+ * @property {string}   ridingTime      - Riding time in s (numeric string)
+ * @property {string}   AvgSpeed        - Average speed in km/h (numeric string)
+ * @property {string}   maxSpeed        - Max. speed in km/h (numeric string)
+ */
+
+/**
+ * @typedef {Promise} CyclingStatistics
+ * @property {niuCloudConnector.Client} client          - Client
+ * @property {Object}                   result          - Response data
+ * @property {CyclingStatisticsItem[]}  result.items    - Statistics of the last 30 periods, newest first
+ */
+
+/**
+ * Get riding statistics per day, week or month.
+ *
+ * @param {Object}  options             - Options.
+ * @param {string}  options.sn          - Vehicle serial number.
+ * @param {string}  [options.period]    - Period: "day" (default), "week" or "month".
+ *
+ * @returns {CyclingStatistics} Riding statistics.
+ */
+niuCloudConnector.Client.prototype.getCyclingStatistics = function(options) {
+    const funcName = "getCyclingStatistics()";
+    var period = "day";
+
+    if (0 === this._token.length) {
+        return Promise.reject(this._error("No valid token available.", funcName));
+    }
+
+    if ((null === options) || ("object" !== typeof options)) {
+        return Promise.reject(this._error("Options is missing.", funcName));
+    }
+
+    if ("string" !== typeof options.sn) {
+        return Promise.reject(this._error("Vehicle serial number is missing.", funcName));
+    }
+
+    if (undefined !== options.period) {
+        period = options.period;
+    }
+
+    if (false === Object.prototype.hasOwnProperty.call(niuCloudConnector.CyclingStatisticsPeriods, period)) {
+        return Promise.reject(this._error("Invalid period, use \"day\", \"week\" or \"month\".", funcName));
+    }
+
+    return this._makeRequest({
+        method: "GET",
+        path: "/v3/motor_data/cycling_statistics?" + new URLSearchParams({
+            sortby: niuCloudConnector.CyclingStatisticsPeriods[period],
+            sn: options.sn
+        }),
+        headers: {
+            "accept-language": this._acceptLanguage,
+            "token": this._token,
+            "user-agent": this._userAgent
+        }
+    });
+};
+
+/**
  * @typedef {Object} CompartmentMotorData
  * @property {string}   bmsId           - Battery management system identification number
  * @property {boolean}  isConnected     - Battery is connected or not
@@ -850,7 +956,7 @@ niuCloudConnector.Client.prototype.getBatteryChart = function(options) {
  * @property {number}                   result.isCharging               - Is charging
  * @property {number}                   result.lockStatus               - Lock status
  * @property {number}                   result.isAccOn                  - Is adaptive cruise control on or not
- * @property {string}                   result.isFortificationOn        - Is fortification on or not
+ * @property {number}                   result.isFortificationOn        - Is fortification on or not
  * @property {boolean}                  result.isConnected              - Is connected or not
  * @property {Object}                   result.postion                  - Current position
  * @property {number}                   result.postion.lat              - Latitude in decimal degree (WGS 84)
@@ -912,19 +1018,129 @@ niuCloudConnector.Client.prototype.getMotorInfo = function(options) {
 };
 
 /**
+ * @typedef {Object} TireStatus
+ * @property {boolean}  power_low               - Tire gauge battery low
+ * @property {boolean}  pressure_low            - Tire pressure too low
+ * @property {boolean}  pressure_high           - Tire pressure too high
+ * @property {boolean}  temperature_low         - Tire temperature too low
+ * @property {boolean}  temperature_high        - Tire temperature too high
+ * @property {boolean}  leak                    - Tire leak detected
+ * @property {boolean}  communication_failure   - Tire gauge communication failure
+ * @property {boolean}  paired                  - Tire gauge paired
+ * @property {boolean}  connected               - Tire gauge connected
+ */
+
+/**
+ * @typedef {Promise} MotorDataV5
+ * @property {niuCloudConnector.Client} client                            - Client
+ * @property {Object}                   result                            - Response data
+ * @property {number}                   result.isCharging                 - Is charging
+ * @property {number}                   result.lockStatus                 - Lock status (observed: 1 when the vehicle is locked, while v3 reports 0)
+ * @property {number}                   result.isAccOn                    - Is ACC (ignition) on or not
+ * @property {string}                   result.isFortificationOn          - Is fortification on or not (string in v5, number in v3)
+ * @property {boolean}                  result.isConnected                - Is connected or not
+ * @property {Object}                   result.postion                    - Current position
+ * @property {number}                   result.postion.lat                - Latitude in decimal degree (WGS 84)
+ * @property {number}                   result.postion.lng                - Longitude in decimal degree (WGS 84)
+ * @property {number}                   result.hdop                       - Horizontal dilution of precision
+ * @property {number}                   result.time                       - Time in unix timestamp epoch format (13 digits)
+ * @property {Object}                   result.batteries                  - Batteries
+ * @property {CompartmentMotorData}     result.batteries.compartmentA     - Battery compartment A
+ * @property {CompartmentMotorData}     [result.batteries.compartmentB]   - Battery compartment B
+ * @property {string}                   result.leftTime                   - Left time
+ * @property {number}                   result.estimatedMileage           - Estimated mileage in km
+ * @property {number}                   result.estimatedMileageRatio      - ?
+ * @property {number}                   result.newEstimatedMileageRatio   - ?
+ * @property {number}                   result.gpsTimestamp               - GPS timestamp in unix timestamp epoch format (13 digits)
+ * @property {number}                   result.infoTimestamp              - Info timestamp in unix timestamp epoch format (13 digits)
+ * @property {number}                   result.nowSpeed                   - Current speed in km/h
+ * @property {number}                   result.shakingValue               - ?
+ * @property {number}                   result.locationType               - ?
+ * @property {boolean}                  result.batteryDetail              - Battery detail
+ * @property {string}                   result.battery_dynamic            - ?
+ * @property {number}                   result.centreCtrlBattery          - Centre control battery
+ * @property {number}                   result.ss_protocol_ver            - SS protocol version
+ * @property {string}                   result.ss_online_sta              - SS online status
+ * @property {number}                   result.gps                        - GPS signal strength
+ * @property {number}                   result.gsm                        - GSM signal strength
+ * @property {Object}                   result.lastTrack                  - Last track information
+ * @property {number}                   result.lastTrack.ridingTime       - Riding time in s
+ * @property {number}                   result.lastTrack.distance         - Distance in m
+ * @property {number}                   result.lastTrack.time             - Timestamp in unix timestamp epoch format (13 digits)
+ * @property {boolean}                  result.is_cushion_lock_on         - Is the seat (cushion) lock on
+ * @property {boolean}                  result.is_tire_gauge_connected    - Is a tire gauge connected
+ * @property {number}                   result.frontend_tire_gauge_value  - Front tire gauge value
+ * @property {number}                   result.backend_tire_gauge_value   - Rear tire gauge value
+ * @property {string}                   result.front_wheel_id             - Front tire gauge id
+ * @property {TireStatus}               result.front_wheel_status         - Front tire status
+ * @property {number}                   result.front_wheel_pressure       - Front tire pressure
+ * @property {string}                   result.back_wheel_id              - Rear tire gauge id
+ * @property {TireStatus}               result.back_wheel_status          - Rear tire status
+ * @property {number}                   result.back_wheel_pressure        - Rear tire pressure
+ * @property {boolean}                  result.battery_cang_lock          - Is the battery compartment lock on
+ * @property {string}                   result.cycling_model              - Riding mode
+ * @property {boolean}                  result.alarm_sound_status         - Alarm sound status
+ * @property {string}                   result.charging_time              - Remaining charging time
+ * @property {string}                   result.battery_range              - Battery range
+ * @property {string}                   result.low_power_mode_value       - Low power mode
+ * @property {string}                   result.head_light_status          - Head light status
+ * @property {number}                   result.ecu_bt_status              - ECU bluetooth status
+ * @property {Object}                   result.dash_cam_status            - Dash cam status
+ * @property {number}                   result.dash_cam_status.sentry_switch - Dash cam sentry mode switch
+ * @property {number}                   result.dash_cam_status.abnormal   - Dash cam abnormal state
+ */
+
+/**
+ * Get motor info of vehicle, using the v5 API.
+ * It contains all data of getMotorInfo() and additional data like tire
+ * pressure, head light, charging time and dash cam status.
+ * Note, some values differ from the v3 API (e.g. lockStatus).
+ *
+ * @param {Object}  options     - Options.
+ * @param {string}  options.sn  - Vehicle serial number.
+ *
+ * @returns {MotorDataV5} Motor data.
+ */
+niuCloudConnector.Client.prototype.getMotorInfoV5 = function(options) {
+    const funcName = "getMotorInfoV5()";
+
+    if (0 === this._token.length) {
+        return Promise.reject(this._error("No valid token available.", funcName));
+    }
+
+    if ((null === options) || ("object" !== typeof options)) {
+        return Promise.reject(this._error("Options is missing.", funcName));
+    }
+
+    if ("string" !== typeof options.sn) {
+        return Promise.reject(this._error("Vehicle serial number is missing.", funcName));
+    }
+
+    return this._makeRequest({
+        method: "GET",
+        path: "/v5/scooter/motor_data/index_info?" + new URLSearchParams({ sn: options.sn }),
+        headers: {
+            "accept-language": this._acceptLanguage,
+            "token": this._token,
+            "user-agent": this._userAgent
+        }
+    });
+};
+
+/**
  * @typedef {Promise} Tracks
  * @property {niuCloudConnector.Client} client                         - Client
  * @property {Object}                   result                         - Response data
  * @property {Object[]}                 result.items                   - Track items array
- * @property {string}                   result.items.id                - Identification number
+ * @property {number}                   result.items.id                - Identification number
  * @property {string}                   result.items.trackId           - Track identification number
  * @property {number}                   result.items.startTime         - Start time in unix timestamp epoch format (13 digits)
  * @property {number}                   result.items.endTime           - Stop time in unix timestamp epoch format (13 digits)
  * @property {number}                   result.items.distance          - Distance in m
  * @property {number}                   result.items.avespeed          - Average speed in km/h
- * @property {number}                   result.items.ridingtime        - Riding time in minutes
+ * @property {number}                   result.items.ridingtime        - Riding time in s
  * @property {string}                   result.items.type              - Type
- * @property {string}                   result.items.date              - Date in the format yyyymmdd
+ * @property {number}                   result.items.date              - Date in the format yyyymmdd
  * @property {Object}                   result.items.startPoint        - Start point
  * @property {string}                   result.items.startPoint.lng    - Longitude in decimal degree (WGS 84)
  * @property {string}                   result.items.startPoint.lat    - Latitude in decimal degree (WGS 84)
@@ -984,6 +1200,148 @@ niuCloudConnector.Client.prototype.getTracks = function(options) {
             token: this._token
         }
     });
+};
+
+/**
+ * @typedef {Promise} TrackImage
+ * @property {niuCloudConnector.Client} client              - Client
+ * @property {Object}                   result              - Track image
+ * @property {string}                   result.contentType  - Image MIME type, e.g. "image/png"
+ * @property {Buffer}                   result.data         - Image data
+ */
+
+/**
+ * Detect the image MIME type by the file signature.
+ *
+ * @private
+ *
+ * @param {Buffer} data - Image data.
+ *
+ * @returns {?string} MIME type or null, if it is not a supported image.
+ */
+niuCloudConnector.Client.prototype._detectImageType = function(data) {
+    if ((8 <= data.length) && ("89504e470d0a1a0a" === data.subarray(0, 8).toString("hex"))) {
+        return "image/png";
+    }
+
+    if ((3 <= data.length) && ("ffd8ff" === data.subarray(0, 3).toString("hex"))) {
+        return "image/jpeg";
+    }
+
+    if ((6 <= data.length) && (0 === data.subarray(0, 4).toString("latin1").indexOf("GIF8"))) {
+        return "image/gif";
+    }
+
+    if ((12 <= data.length) &&
+        ("RIFF" === data.subarray(0, 4).toString("latin1")) &&
+        ("WEBP" === data.subarray(8, 12).toString("latin1"))) {
+        return "image/webp";
+    }
+
+    return null;
+};
+
+/**
+ * Get the map image of a track.
+ * The image URL is the track_thumb of a track, see getTracks().
+ * No session token is sent and only HTTPS URLs of NIU hosts are accepted,
+ * also for redirects.
+ *
+ * @param {Object}  options     - Options.
+ * @param {string}  options.url - Track image URL (track_thumb).
+ *
+ * @returns {TrackImage} Track image.
+ */
+niuCloudConnector.Client.prototype.getTrackImage = function(options) {
+    const funcName      = "getTrackImage()";
+    const maxRedirects  = 3;
+    var _this           = this;
+    var signal          = null;
+    var networkError    = null;
+    var download        = null;
+
+    if ((null === options) || ("object" !== typeof options)) {
+        return Promise.reject(this._error("Options is missing.", funcName));
+    }
+
+    if ("string" !== typeof options.url) {
+        return Promise.reject(this._error("Track image URL is missing.", funcName));
+    }
+
+    /* One timeout for the whole download, including redirects. */
+    signal = AbortSignal.timeout(this._requestTimeout);
+
+    networkError = function(err) {
+        if ((null !== err) && ("object" === typeof err) && ("TimeoutError" === err.name)) {
+            return Promise.reject(_this._error("Request timeout.", funcName));
+        }
+
+        return Promise.reject(_this._error("Fetch error.", funcName));
+    };
+
+    download = function(url, redirects) {
+        var parsed = null;
+
+        try {
+            parsed = new URL(url);
+        } catch (err) {
+            return Promise.reject(_this._error("Invalid track image URL.", funcName));
+        }
+
+        if (false === niuCloudConnector.isTrustedImageUrl(parsed)) {
+            return Promise.reject(_this._error("Track image URL is not a NIU HTTPS URL.", funcName));
+        }
+
+        return fetch(parsed.href, {
+            method: "GET",
+            redirect: "manual",
+            signal: signal
+        }).then(function(res) {
+            var location        = res.headers.get("location");
+            var contentLength   = parseInt(res.headers.get("content-length"), 10);
+
+            if ((300 <= res.status) && (400 > res.status) && (null !== location)) {
+
+                if (maxRedirects <= redirects) {
+                    return Promise.reject(_this._error("Too many redirects.", funcName));
+                }
+
+                return download(new URL(location, parsed).href, redirects + 1);
+            }
+
+            if (200 !== res.status) {
+                return Promise.reject(_this._error("Bad request (HTTP " + res.status + ").", funcName));
+            }
+
+            if ((false === isNaN(contentLength)) && (niuCloudConnector.TrackImageMaxSize < contentLength)) {
+                return Promise.reject(_this._error("Track image is too large.", funcName));
+            }
+
+            return res.arrayBuffer().then(function(buffer) {
+                var data        = Buffer.from(buffer);
+                var contentType = _this._detectImageType(data);
+
+                if (niuCloudConnector.TrackImageMaxSize < data.length) {
+                    return Promise.reject(_this._error("Track image is too large.", funcName));
+                }
+
+                if (null === contentType) {
+                    return Promise.reject(_this._error("Response is not an image.", funcName));
+                }
+
+                return Promise.resolve({
+                    client: _this,
+                    result: {
+                        contentType: contentType,
+                        data: data
+                    }
+                });
+            }, networkError);
+
+        }, networkError);
+    };
+
+    return download(options.url, 0);
 };
 
 /* -------------------------------------------- */
@@ -1085,6 +1443,55 @@ niuCloudConnector.Client.prototype.getUpdateInfo = function(options) {
         },
         data: {
             sn: options.sn
+        }
+    });
+};
+
+/* -------------------------------------------- */
+/* --------- Services                  -------- */
+/* --------- /v5/service               -------- */
+/* -------------------------------------------- */
+
+/**
+ * @typedef {Promise} SmartServiceStatus
+ * @property {niuCloudConnector.Client} client                  - Client
+ * @property {Object}                   result                  - Response data
+ * @property {string}                   result.deadline         - End date of the smart service in the format yyyy-mm-dd
+ * @property {number}                   result.remainingTime    - Remaining days of the smart service
+ * @property {string}                   result.svip_deadline    - End date of the SVIP service (empty if none)
+ * @property {string}                   result.vip_type         - VIP type (empty if none)
+ */
+
+/**
+ * Get the status of the NIU smart service (cloud subscription) of a vehicle.
+ *
+ * @param {Object}  options     - Options.
+ * @param {string}  options.sn  - Vehicle serial number.
+ *
+ * @returns {SmartServiceStatus} Smart service status.
+ */
+niuCloudConnector.Client.prototype.getSmartServiceStatus = function(options) {
+    const funcName = "getSmartServiceStatus()";
+
+    if (0 === this._token.length) {
+        return Promise.reject(this._error("No valid token available.", funcName));
+    }
+
+    if ((null === options) || ("object" !== typeof options)) {
+        return Promise.reject(this._error("Options is missing.", funcName));
+    }
+
+    if ("string" !== typeof options.sn) {
+        return Promise.reject(this._error("Vehicle serial number is missing.", funcName));
+    }
+
+    return this._makeRequest({
+        method: "GET",
+        path: "/v5/service/smart_service/status?" + new URLSearchParams({ sn: options.sn }),
+        headers: {
+            "accept-language": this._acceptLanguage,
+            "token": this._token,
+            "user-agent": this._userAgent
         }
     });
 };
