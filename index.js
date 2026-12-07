@@ -1,4 +1,4 @@
-const crypto = require('crypto')
+const crypto = require("crypto");
 
 /**
  * NIU cloud connector
@@ -19,6 +19,11 @@ niuCloudConnector.AccountBaseUrl    = "https://account-fk.niu.com";
 niuCloudConnector.AppApiBaseUrl     = "https://app-api-fk.niu.com";
 
 /**
+ * Default timeout of a single HTTP request in ms.
+ */
+niuCloudConnector.DefaultRequestTimeout = 30000;
+
+/**
  * NIU cloud connector client.
  * 
  * @class
@@ -28,8 +33,19 @@ niuCloudConnector.Client = function() {
     /** Enable/Disable debug output */
     this._isDebugMode = false;
     
-    /** Session token */
-    this._token = "";
+    /** Session token.
+     * Not enumerable, so it is not leaked when the client (or a result/error
+     * object, which references the client) is serialized or logged.
+     */
+    Object.defineProperty(this, "_token", {
+        value: "",
+        writable: true,
+        enumerable: false,
+        configurable: false
+    });
+
+    /** Timeout of a single HTTP request in ms. */
+    this._requestTimeout = niuCloudConnector.DefaultRequestTimeout;
 
     /** Accept language, used in HTTP request header. */
     this._acceptLanguage = "en-US";
@@ -123,13 +139,73 @@ niuCloudConnector.Client.prototype._error = function(errorInfo, funcName) {
 
 /**
  * Enable/Disable the debug mode.
- * In the debug mode the whole HTTP response is printed to console.
- * 
+ * In the debug mode the whole HTTP response body is printed to console.
+ * Warning: the response contains personal data (e.g. vehicle position,
+ * VIN, tracks), therefore don't enable it in production.
+ *
  * @param {boolean} enableDebugMode - Enable/Disable debug mode.
- * 
+ *
  */
 niuCloudConnector.Client.prototype.enableDebugMode = function(enableDebugMode) {
     this._isDebugMode = enableDebugMode;
+};
+
+/**
+ * Set the timeout of a single HTTP request.
+ *
+ * @param {number} timeout - Timeout in ms (must be greater than 0).
+ *
+ */
+niuCloudConnector.Client.prototype.setRequestTimeout = function(timeout) {
+    if (("number" === typeof timeout) && (0 < timeout)) {
+        this._requestTimeout = timeout;
+    }
+};
+
+/**
+ * Make a HTTP request and parse the JSON response.
+ * Only network failures and timeouts are reported as fetch errors, so the
+ * caller gets the specific error of every following processing step.
+ *
+ * @private
+ *
+ * @param {string}  url         - Request URL.
+ * @param {Object}  reqOptions  - Fetch options.
+ * @param {string}  funcName    - Name of the calling function, used for errors.
+ *
+ * @returns {Promise} Parsed JSON response body.
+ */
+niuCloudConnector.Client.prototype._fetchJson = function(url, reqOptions, funcName) {
+    var _this = this;
+
+    reqOptions.signal = AbortSignal.timeout(this._requestTimeout);
+
+    return fetch(url, reqOptions).then(function(res) {
+
+        if (200 !== res.status) {
+            return Promise.reject(_this._error("Bad request (HTTP " + res.status + ").", funcName));
+        }
+
+        return res.json().then(function(body) {
+
+            if ((null === body) || ("object" !== typeof body)) {
+                return Promise.reject(_this._error("Invalid response.", funcName));
+            }
+
+            return body;
+
+        }, function() {
+            return Promise.reject(_this._error("Invalid JSON in response.", funcName));
+        });
+
+    }, function(err) {
+
+        if ((null !== err) && ("object" === typeof err) && ("TimeoutError" === err.name)) {
+            return Promise.reject(_this._error("Request timeout.", funcName));
+        }
+
+        return Promise.reject(_this._error("Fetch error.", funcName));
+    });
 };
 
 /**
@@ -141,9 +217,9 @@ niuCloudConnector.Client.prototype.enableDebugMode = function(enableDebugMode) {
 /**
  * Create a session token, to get access to the cloud API.
  * 
- * @param {Object}  data             - Data.
- * @param {string}  data.account     - EMail address or mobile phone number or username.
- * @param {string}  data.password    - Account password.
+ * @param {Object}  options             - Options.
+ * @param {string}  options.account     - EMail address or mobile phone number or username.
+ * @param {string}  options.password    - Account password.
  * 
  * @returns {Token} Session token.
  */
@@ -151,7 +227,9 @@ niuCloudConnector.Client.prototype.createSessionToken = function(options) {
     const funcName    = "createSessionToken()";
     var _this       = this;
 
-    if ("object" !== typeof options) {
+    var body        = null;
+
+    if ((null === options) || ("object" !== typeof options)) {
         return Promise.reject(this._error("Options is missing.", funcName));
     }
 
@@ -161,52 +239,48 @@ niuCloudConnector.Client.prototype.createSessionToken = function(options) {
 
     if ("string" !== typeof options.password) {
         return Promise.reject(this._error("Password is missing.", funcName));
-    } else {
-        /* Password must be sent as md5 hash. */
-        options.password = crypto.createHash('md5').update(options.password).digest('hex');
     }
 
-    options.grant_type = "password";
-    options.scope = "base";
-    options.app_id = this._appId;
+    /* Build a new request body, so the caller's options object is never
+     * modified (it shall not contain the password hash afterwards).
+     */
+    body = {
+        account: options.account,
+        /* Password must be sent as md5 hash, required by the NIU cloud API. */
+        password: crypto.createHash("md5").update(options.password).digest("hex"),
+        grant_type: "password",
+        scope: "base",
+        app_id: this._appId
+    };
 
-
-    return fetch(niuCloudConnector.AccountBaseUrl + "/v3/api/oauth2/token", {
+    return this._fetchJson(niuCloudConnector.AccountBaseUrl + "/v3/api/oauth2/token", {
         method: "POST",
-        body: JSON.stringify(options),
+        body: JSON.stringify(body),
         headers: {
-            'Content-type': 'application/json; charset=UTF-8',
-          },
-    }).then((res) => {
-        if(!res.ok){
-            return Promise.reject(_this._error("Bad request.", funcName));
+            "Content-type": "application/json; charset=UTF-8"
         }
-
-        if (200 !== res.status) {
-            return Promise.reject(_this._error("Bad request.", funcName));
-        }
-
-        return res.json();
-    })
-    .then((res) => {
+    }, funcName).then(function(res) {
 
         if (("number" === typeof res.status) &&
             (0 !== res.status)) {
             return Promise.reject(_this._error("Invalid login data.", funcName));
         }
 
-        if (0 === res.data.token.length) {
+        if ((null === res.data) ||
+            ("object" !== typeof res.data) ||
+            (null === res.data.token) ||
+            ("object" !== typeof res.data.token) ||
+            ("string" !== typeof res.data.token.access_token) ||
+            (0 === res.data.token.access_token.length)) {
             return Promise.reject(_this._error("Token is empty in response.", funcName));
         }
-        
+
         _this._token = res.data.token.access_token;
 
         return Promise.resolve({
             client: _this,
             result: res.data.token.access_token
         });
-    }).catch((err)=>{
-        return Promise.reject(_this._error("Fetch error.", funcName));
     });
 };
 
@@ -257,11 +331,11 @@ niuCloudConnector.Client.prototype._makeRequest = function(options) {
     var reqOptions  = {
         method: "",
         headers: {
-            'Content-type': 'application/json; charset=UTF-8',
-          },
+            "Content-type": "application/json; charset=UTF-8"
+        }
     };
-    
-    if ("object" !== typeof options) {
+
+    if ((null === options) || ("object" !== typeof options)) {
         return Promise.reject(this._error("Options is missing.", funcName));
     }
 
@@ -276,25 +350,14 @@ niuCloudConnector.Client.prototype._makeRequest = function(options) {
     reqOptions.method   = options.method;
 
     if ("object" === typeof options.headers) {
-        reqOptions.headers = { ...reqOptions.headers, ...options.headers}
+        reqOptions.headers = { ...reqOptions.headers, ...options.headers };
     }
 
     if ("object" === typeof options.data) {
         reqOptions.body    = JSON.stringify(options.data);
     }
 
-    return fetch(niuCloudConnector.AppApiBaseUrl + options.path, reqOptions).then((res) => {
-        if(!res.ok){
-            return Promise.reject(_this._error("Bad request.", funcName));
-        }
-
-        if (200 !== res.status) {
-            return Promise.reject(_this._error("Bad request.", funcName));
-        }
-
-        return res.json();
-    })
-    .then(function(res) {
+    return this._fetchJson(niuCloudConnector.AppApiBaseUrl + options.path, reqOptions, funcName).then(function(res) {
         var description = "";
 
         if (true === _this._isDebugMode) {
@@ -309,32 +372,28 @@ niuCloudConnector.Client.prototype._makeRequest = function(options) {
             (1325 !== res.status) &&
             (1327 !== res.status)) {
 
-            if ("string" === typeof res.desc) {
+            /* Error description priority: desc, message, trace. */
+            if (("string" === typeof res.desc) && (0 < res.desc.length)) {
 
-                if (0 === description.length) {
-    
-                    if ("string" === typeof res.message) {
-    
-                        description = res.message;
-                    }
-                } else {
-                    
-                    description = res.desc;
-                }
+                description = res.desc;
+
+            } else if (("string" === typeof res.message) && (0 < res.message.length)) {
+
+                description = res.message;
+
+            } else if ("string" === typeof res.trace) {
+
+                description = res.trace;
+
+            } else if ((null !== res.trace) &&
+                       ("object" === typeof res.trace) &&
+                       ("string" === typeof res.trace.message)) {
+
+                description = res.trace.message;
             }
-    
+
             if (0 === description.length) {
-    
-                if ("string" === typeof res.trace) {
-    
-                    description = res.trace;
-                } else if ("object" === typeof res.trace) {
-    
-                    if ("string" === typeof res.trace.message) {
-    
-                        description = res.trace.message;
-                    }
-                }
+                description = "Unknown error (status " + res.status + ").";
             }
 
             return Promise.reject(_this._error(description, funcName));
@@ -344,8 +403,6 @@ niuCloudConnector.Client.prototype._makeRequest = function(options) {
             client: _this,
             result: res.data
         });
-    }).catch((err)=>{
-        return Promise.reject(_this._error("Fetch error.", funcName));
     });
 };
 
@@ -356,43 +413,39 @@ niuCloudConnector.Client.prototype._makeRequest = function(options) {
 
 /**
  * @typedef {Promise} Vehicles
- * @property {niuCloudConnector.Client} client       - Client
- * @property {Object}   result                       - Received response
- * @property {Object[]} data                         - Response data
- * @property {string}   data.sn                      - Vehicle serial number
- * @property {string}   data.specialEdition          - ?
- * @property {string}   data.vehicleColorImg         - URL to vehicle color image
- * @property {string}   data.vehicleLogoImg          - URL to vehicle logo image
- * @property {string}   data.vehicleTypeId           - Vehicle type id
- * @property {string}   data.indexHeaderBg           - URL to background image
- * @property {string}   data.scootorImg              - URL to vehicle image
- * @property {string}   data.batteryInfoBg           - URL to battery info background image
- * @property {string}   data.myPageHeaderBg          - URL to my page header background
- * @property {string}   data.listScooterImg          - URL to scooter list background image
- * @property {string}   data.name                    - Vehicle name, given by the user
- * @property {string}   data.frameNo                 - Vehicle identification number (VIN)
- * @property {string}   data.engineNo                - Engine identification number
- * @property {boolean}  data.isSelected              - ?
- * @property {boolean}  data.isMaster                - ?
- * @property {number}   data.bindNum                 - ?
- * @property {boolean}  data.renovated               - ?
- * @property {number}   data.bindDate                - ? timestamp in epoch unix timestamp format (13 digits)
- * @property {boolean}  data.isShow                  - ?
- * @property {boolean}  data.isLite                  - ?
- * @property {number}   data.gpsTimestamp            - GPS timestamp in epoch unix timestamp format (13 digits)
- * @property {number}   data.infoTimestamp           - Info timestamp in epoch unix timestamp format (13 digits)
- * @property {string}   data.productType             - Product type, e.g. "native"
- * @property {string}   data.process                 - ?
- * @property {string}   data.brand                   - ?
- * @property {boolean}  data.isDoubleBattery         - Vehicle has one or two batteries
- * @property {Object[]} data.features                - List of features
- * @property {string}   data.features.featureName    - Feature name
- * @property {boolean}  data.features.isSupport      - ?
- * @property {string}   data.features.switch_status  - ?
- * @property {string}   data.type                    - Vehicle model, e.g. "NGT  Black with Red Stripes"
- * @property {string}   result.desc                  - Response status description
- * @property {string}   result.trace                 - For debug purposes
- * @property {number}   result.status                - Response status number
+ * @property {niuCloudConnector.Client} client                        - Client
+ * @property {Object[]}                 result                        - Response data
+ * @property {string}                   result.sn                     - Vehicle serial number
+ * @property {string}                   result.specialEdition         - ?
+ * @property {string}                   result.vehicleColorImg        - URL to vehicle color image
+ * @property {string}                   result.vehicleLogoImg         - URL to vehicle logo image
+ * @property {string}                   result.vehicleTypeId          - Vehicle type id
+ * @property {string}                   result.indexHeaderBg          - URL to background image
+ * @property {string}                   result.scootorImg             - URL to vehicle image
+ * @property {string}                   result.batteryInfoBg          - URL to battery info background image
+ * @property {string}                   result.myPageHeaderBg         - URL to my page header background
+ * @property {string}                   result.listScooterImg         - URL to scooter list background image
+ * @property {string}                   result.name                   - Vehicle name, given by the user
+ * @property {string}                   result.frameNo                - Vehicle identification number (VIN)
+ * @property {string}                   result.engineNo               - Engine identification number
+ * @property {boolean}                  result.isSelected             - ?
+ * @property {boolean}                  result.isMaster               - ?
+ * @property {number}                   result.bindNum                - ?
+ * @property {boolean}                  result.renovated              - ?
+ * @property {number}                   result.bindDate               - ? timestamp in epoch unix timestamp format (13 digits)
+ * @property {boolean}                  result.isShow                 - ?
+ * @property {boolean}                  result.isLite                 - ?
+ * @property {number}                   result.gpsTimestamp           - GPS timestamp in epoch unix timestamp format (13 digits)
+ * @property {number}                   result.infoTimestamp          - Info timestamp in epoch unix timestamp format (13 digits)
+ * @property {string}                   result.productType            - Product type, e.g. "native"
+ * @property {string}                   result.process                - ?
+ * @property {string}                   result.brand                  - ?
+ * @property {boolean}                  result.isDoubleBattery        - Vehicle has one or two batteries
+ * @property {Object[]}                 result.features               - List of features
+ * @property {string}                   result.features.featureName   - Feature name
+ * @property {boolean}                  result.features.isSupport     - ?
+ * @property {string}                   result.features.switch_status - ?
+ * @property {string}                   result.type                   - Vehicle model, e.g. "NGT  Black with Red Stripes"
  */
 
 /**
@@ -420,17 +473,13 @@ niuCloudConnector.Client.prototype.getVehicles = function() {
 
 /**
  * @typedef {Promise} VehiclePos
- * @property {niuCloudConnector.Client} client      - Client
- * @property {Object}   result                      - Received response
- * @property {Object}   data                        - Response data
- * @property {number}   data.lat                    - Latitude in decimal degree (WGS 84)
- * @property {number}   data.lng                    - Longitude in decimal degree (WGS 84)
- * @property {number}   data.timestamp              - Timestamp in unix timestamp epoch format (13 digits)
- * @property {number}   data.gps                    - ?
- * @property {number}   data.gpsPrecision           - GPS precision
- * @property {string}   result.desc                 - Response status description
- * @property {string}   result.trace                - For debug purposes
- * @property {number}   result.status               - Response status number
+ * @property {niuCloudConnector.Client} client              - Client
+ * @property {Object}                   result              - Response data
+ * @property {number}                   result.lat          - Latitude in decimal degree (WGS 84)
+ * @property {number}                   result.lng          - Longitude in decimal degree (WGS 84)
+ * @property {number}                   result.timestamp    - Timestamp in unix timestamp epoch format (13 digits)
+ * @property {number}                   result.gps          - ?
+ * @property {number}                   result.gpsPrecision - GPS precision
  */
 
 /**
@@ -472,14 +521,10 @@ niuCloudConnector.Client.prototype.getVehiclePos = function(options) {
 
 /**
  * @typedef {Promise} OverallTally
- * @property {niuCloudConnector.Client} client      - Client
- * @property {Object}   result                      - Received response
- * @property {Object}   data                        - Response data
- * @property {number}   data.bindDaysCount          - Number of days the vehicle is at the customer
- * @property {number}   data.totalMileage           - Total mileage in km
- * @property {string}   result.desc                 - Response status description
- * @property {string}   result.trace                - For debug purposes
- * @property {number}   result.status               - Response status number
+ * @property {niuCloudConnector.Client} client               - Client
+ * @property {Object}                   result               - Response data
+ * @property {number}                   result.bindDaysCount - Number of days the vehicle is at the customer
+ * @property {number}                   result.totalMileage  - Total mileage in km
  * 
  */
 
@@ -522,24 +567,20 @@ niuCloudConnector.Client.prototype.getOverallTally = function(options) {
 
 /**
  * @typedef {Promise} TrackDetail
- * @property {niuCloudConnector.Client} client      - Client
- * @property {Object}   result                      - Received response
- * @property {Object}   data                        - Response data
- * @property {Object[]} data.trackItems             - Track items (end point at index 0)
- * @property {number}   data.trackItems.lng         - Longitude in decimal degree (WGS 84)
- * @property {number}   data.trackItems.lat         - Latitude in decimal degree (WGS 84)
- * @property {number}   data.trackItems.date        - Date in unix timestamp epoch format (13 digits)
- * @property {Object}   data.startPoint             - Start point
- * @property {string}   data.startPoint.lng         - Longitude in decimal degree (WGS 84)
- * @property {string}   data.startPoint.lat         - Latitude in decimal degree (WGS 84)
- * @property {Object}   data.lastPoint              - Start point
- * @property {string}   data.lastPoint.lng          - Longitude in decimal degree (WGS 84)
- * @property {string}   data.lastPoint.lat          - Latitude in decimal degree (WGS 84)
- * @property {string}   data.startTime              - Start time in unix timestamp epoch format (13 digits)
- * @property {string}   data.lastDate               - Last time in unix timestamp epoch format (13 digits)
- * @property {string}   result.desc                 - Response status description
- * @property {string}   result.trace                - For debug purposes
- * @property {number}   result.status               - Response status number
+ * @property {niuCloudConnector.Client} client                 - Client
+ * @property {Object}                   result                 - Response data
+ * @property {Object[]}                 result.trackItems      - Track items (end point at index 0)
+ * @property {number}                   result.trackItems.lng  - Longitude in decimal degree (WGS 84)
+ * @property {number}                   result.trackItems.lat  - Latitude in decimal degree (WGS 84)
+ * @property {number}                   result.trackItems.date - Date in unix timestamp epoch format (13 digits)
+ * @property {Object}                   result.startPoint      - Start point
+ * @property {string}                   result.startPoint.lng  - Longitude in decimal degree (WGS 84)
+ * @property {string}                   result.startPoint.lat  - Latitude in decimal degree (WGS 84)
+ * @property {Object}                   result.lastPoint       - Start point
+ * @property {string}                   result.lastPoint.lng   - Longitude in decimal degree (WGS 84)
+ * @property {string}                   result.lastPoint.lat   - Latitude in decimal degree (WGS 84)
+ * @property {string}                   result.startTime       - Start time in unix timestamp epoch format (13 digits)
+ * @property {string}                   result.lastDate        - Last time in unix timestamp epoch format (13 digits)
  */
 
 /**
@@ -616,19 +657,15 @@ niuCloudConnector.Client.prototype.getTrackDetail = function(options) {
 
 /**
  * @typedef {Promise} BatteryInfo
- * @property {niuCloudConnector.Client} client                           - Client
- * @property {Object}                   result                           - Received response
- * @property {Object}                   data                             - Response data
- * @property {Object}                   data.batteries                   - Batteries
- * @property {CompartmentBatteryInfo}   data.batteries.compartmentA      - Battery of compartment A
- * @property {CompartmentBatteryInfo}   [data.batteries.compartmentB]    - Battery of compartment B
- * @property {number}                   data.isCharging                  - Is charging
- * @property {string}                   data.centreCtrlBattery           - Centre control battery
- * @property {boolean}                  data.batteryDetail               - Battery detail
- * @property {number}                   data.estimatedMileage            - Estimated mileage in km
- * @property {string}                   result.desc                      - Response status description
- * @property {string}                   result.trace                     - For debug purposes
- * @property {number}                   result.status                    - Response status number
+ * @property {niuCloudConnector.Client} client                          - Client
+ * @property {Object}                   result                          - Response data
+ * @property {Object}                   result.batteries                - Batteries
+ * @property {CompartmentBatteryInfo}   result.batteries.compartmentA   - Battery of compartment A
+ * @property {CompartmentBatteryInfo}   [result.batteries.compartmentB] - Battery of compartment B
+ * @property {number}                   result.isCharging               - Is charging
+ * @property {string}                   result.centreCtrlBattery        - Centre control battery
+ * @property {boolean}                  result.batteryDetail            - Battery detail
+ * @property {number}                   result.estimatedMileage         - Estimated mileage in km
  */
 
 /**
@@ -656,7 +693,7 @@ niuCloudConnector.Client.prototype.getBatteryInfo = function(options) {
 
     return this._makeRequest({
         method: "GET",
-        path: "/v3/motor_data/battery_info?sn=" + options.sn,
+        path: "/v3/motor_data/battery_info?" + new URLSearchParams({ sn: options.sn }),
         headers: {
             "accept-language": this._acceptLanguage,
             "token": this._token,
@@ -681,16 +718,12 @@ niuCloudConnector.Client.prototype.getBatteryInfo = function(options) {
 
 /**
  * @typedef {Promise} BatteryInfoHealth
- * @property {niuCloudConnector.Client}     client                           - Client
- * @property {Object}                       result                           - Received response
- * @property {Object}                       data                             - Response data
- * @property {Object}                       data.batteries                   - Batteries
- * @property {CompartmentBatteryInfoHealth} data.batteries.compartmentA      - Battery compartment A
- * @property {CompartmentBatteryInfoHealth} [data.batteries.compartmentB]    - Battery compratment B
- * @property {boolean}                      data.isDoubleBattery             - Vehicle has one or two batteries
- * @property {string}                       result.desc                      - Response status description
- * @property {string}                       result.trace                     - For debug purposes
- * @property {number}                       result.status                    - Response status number
+ * @property {niuCloudConnector.Client}     client                          - Client
+ * @property {Object}                       result                          - Response data
+ * @property {Object}                       result.batteries                - Batteries
+ * @property {CompartmentBatteryInfoHealth} result.batteries.compartmentA   - Battery compartment A
+ * @property {CompartmentBatteryInfoHealth} [result.batteries.compartmentB] - Battery compratment B
+ * @property {boolean}                      result.isDoubleBattery          - Vehicle has one or two batteries
  */
 
 /**
@@ -718,7 +751,7 @@ niuCloudConnector.Client.prototype.getBatteryHealth = function(options) {
 
     return this._makeRequest({
         method: "GET",
-        path: "/v3/motor_data/battery_info/health?sn=" + options.sn,
+        path: "/v3/motor_data/battery_info/health?" + new URLSearchParams({ sn: options.sn }),
         headers: {
             "accept-language": this._acceptLanguage,
             "token": this._token,
@@ -735,15 +768,11 @@ niuCloudConnector.Client.prototype.getBatteryHealth = function(options) {
 
 /**
  * @typedef {Promise} BatteryChart
- * @property {niuCloudConnector.Client}     client                           - Client
- * @property {Object}                       result                           - Received response
- * @property {Object}                       data                             - Response data
- * @property {BatteryChartData}             data.items1                      - Battery data 1
- * @property {BatteryChartData}             [data.items2]                    - Battery data 2
- * @property {boolean}                      data.isDoubleBattery             - Vehicle has one or two batteries
- * @property {string}                       result.desc                      - Response status description
- * @property {string}                       result.trace                     - For debug purposes
- * @property {number}                       result.status                    - Response status number
+ * @property {niuCloudConnector.Client} client                 - Client
+ * @property {Object}                   result                 - Response data
+ * @property {BatteryChartData}         result.items1          - Battery data 1
+ * @property {BatteryChartData}         [result.items2]        - Battery data 2
+ * @property {boolean}                  result.isDoubleBattery - Vehicle has one or two batteries
  */
 
 /**
@@ -791,7 +820,13 @@ niuCloudConnector.Client.prototype.getBatteryChart = function(options) {
 
     return this._makeRequest({
         method: "GET",
-        path: "/v3/motor_data/battery_chart/?sn=" + options.sn + "&bmsId=" + options.bmsId + "&page=" + options.page + "&page_size=" + options.pageSize + "&pageLength=" + options.pageLength,
+        path: "/v3/motor_data/battery_chart/?" + new URLSearchParams({
+            sn: options.sn,
+            bmsId: options.bmsId,
+            page: options.page,
+            page_size: options.pageSize,
+            pageLength: options.pageLength
+        }),
         headers: {
             "accept-language": this._acceptLanguage,
             "token": this._token,
@@ -810,40 +845,36 @@ niuCloudConnector.Client.prototype.getBatteryChart = function(options) {
 
 /**
  * @typedef {Promise} MotorData
- * @property {niuCloudConnector.Client} client                       - Client
- * @property {Object}               result                           - Received response
- * @property {Object}               data                             - Response data
- * @property {number}               data.isCharging                  - Is charging
- * @property {number}               data.lockStatus                  - Lock status
- * @property {number}               data.isAccOn                     - Is adaptive cruise control on or not
- * @property {string}               data.isFortificationOn           - Is fortification on or not
- * @property {boolean}              data.isConnected                 - Is connected or not
- * @property {Object}               data.postion                     - Current position
- * @property {number}               data.postion.lat                 - Latitude in decimal degree (WGS 84)
- * @property {number}               data.postion.lng                 - Longitude in decimal degree (WGS 84)
- * @property {number}               data.hdop                        - Horizontal dilution of precision [0; 50]. A good HDOP is up to 2.5. For navigation a value up to 8 is acceptable.
- * @property {number}               data.time                        - Time in unix timestamp epoch format (13 digits)
- * @property {Object}               data.batteries                   - Batteries
- * @property {CompartmentMotorData} data.batteries.compartmentA      - Battery compartment A
- * @property {CompartmentMotorData} [data.batteries.compartmentB]    - Battery compartment B
- * @property {string}               data.leftTime                    - Left time
- * @property {number}               data.estimatedMileage            - Estimated mileage in km
- * @property {number}               data.gpsTimestamp                - GPS timestamp in unix timestamp epoch format (13 digits)
- * @property {number}               data.infoTimestamp               - Info timestamp in unix timestamp epoch format (13 digits)
- * @property {number}               data.nowSpeed                    - Current speed in km/h
- * @property {boolean}              data.batteryDetail               - Battery detail
- * @property {number}               data.centreCtrlBattery           - Centre control battery
- * @property {number}               data.ss_protocol_ver             - SS protocol version
- * @property {string}               data.ss_online_sta               - SS online status
- * @property {number}               data.gps                         - GPS signal strength
- * @property {number}               data.gsm                         - GSM signal strength
- * @property {Object}               data.lastTrack                   - Last track information
- * @property {number}               data.lastTrack.ridingTime        - Riding time in s
- * @property {number}               data.lastTrack.distance          - Distance in m
- * @property {number}               data.lastTrack.time              - Timestamp in unix timestamp epoch format (13 digits)
- * @property {string}               result.desc                      - Response status description
- * @property {string}               result.trace                     - For debug purposes
- * @property {number}               result.status                    - Response status number
+ * @property {niuCloudConnector.Client} client                          - Client
+ * @property {Object}                   result                          - Response data
+ * @property {number}                   result.isCharging               - Is charging
+ * @property {number}                   result.lockStatus               - Lock status
+ * @property {number}                   result.isAccOn                  - Is adaptive cruise control on or not
+ * @property {string}                   result.isFortificationOn        - Is fortification on or not
+ * @property {boolean}                  result.isConnected              - Is connected or not
+ * @property {Object}                   result.postion                  - Current position
+ * @property {number}                   result.postion.lat              - Latitude in decimal degree (WGS 84)
+ * @property {number}                   result.postion.lng              - Longitude in decimal degree (WGS 84)
+ * @property {number}                   result.hdop                     - Horizontal dilution of precision [0; 50]. A good HDOP is up to 2.5. For navigation a value up to 8 is acceptable.
+ * @property {number}                   result.time                     - Time in unix timestamp epoch format (13 digits)
+ * @property {Object}                   result.batteries                - Batteries
+ * @property {CompartmentMotorData}     result.batteries.compartmentA   - Battery compartment A
+ * @property {CompartmentMotorData}     [result.batteries.compartmentB] - Battery compartment B
+ * @property {string}                   result.leftTime                 - Left time
+ * @property {number}                   result.estimatedMileage         - Estimated mileage in km
+ * @property {number}                   result.gpsTimestamp             - GPS timestamp in unix timestamp epoch format (13 digits)
+ * @property {number}                   result.infoTimestamp            - Info timestamp in unix timestamp epoch format (13 digits)
+ * @property {number}                   result.nowSpeed                 - Current speed in km/h
+ * @property {boolean}                  result.batteryDetail            - Battery detail
+ * @property {number}                   result.centreCtrlBattery        - Centre control battery
+ * @property {number}                   result.ss_protocol_ver          - SS protocol version
+ * @property {string}                   result.ss_online_sta            - SS online status
+ * @property {number}                   result.gps                      - GPS signal strength
+ * @property {number}                   result.gsm                      - GSM signal strength
+ * @property {Object}                   result.lastTrack                - Last track information
+ * @property {number}                   result.lastTrack.ridingTime     - Riding time in s
+ * @property {number}                   result.lastTrack.distance       - Distance in m
+ * @property {number}                   result.lastTrack.time           - Timestamp in unix timestamp epoch format (13 digits)
  */
 
 /**
@@ -871,7 +902,7 @@ niuCloudConnector.Client.prototype.getMotorInfo = function(options) {
 
     return this._makeRequest({
         method: "GET",
-        path: "/v3/motor_data/index_info?sn=" + options.sn,
+        path: "/v3/motor_data/index_info?" + new URLSearchParams({ sn: options.sn }),
         headers: {
             "accept-language": this._acceptLanguage,
             "token": this._token,
@@ -882,31 +913,27 @@ niuCloudConnector.Client.prototype.getMotorInfo = function(options) {
 
 /**
  * @typedef {Promise} Tracks
- * @property {niuCloudConnector.Client} client       - Client
- * @property {Object}   result                       - Received response
- * @property {Object}   data                         - Response data
- * @property {Object[]} data.items                   - Track items array
- * @property {string}   data.items.id                - Identification number
- * @property {string}   data.items.trackId           - Track identification number
- * @property {number}   data.items.startTime         - Start time in unix timestamp epoch format (13 digits)
- * @property {number}   data.items.endTime           - Stop time in unix timestamp epoch format (13 digits)
- * @property {number}   data.items.distance          - Distance in m
- * @property {number}   data.items.avespeed          - Average speed in km/h
- * @property {number}   data.items.ridingtime        - Riding time in minutes
- * @property {string}   data.items.type              - Type
- * @property {string}   data.items.date              - Date in the format yyyymmdd
- * @property {Object}   data.items.startPoint        - Start point
- * @property {string}   data.items.startPoint.lng    - Longitude in decimal degree (WGS 84)
- * @property {string}   data.items.startPoint.lat    - Latitude in decimal degree (WGS 84)
- * @property {Object}   data.items.lastPoint         - Start point
- * @property {string}   data.items.lastPoint.lng     - Longitude in decimal degree (WGS 84)
- * @property {string}   data.items.lastPoint.lat     - Latitude in decimal degree (WGS 84)
- * @property {string}   data.items.track_thumb       - URL to maps thumbnail
- * @property {number}   data.items.power_consumption - Power consumption
- * @property {number}   data.items.meet_count        - Meet count
- * @property {string}   result.desc                  - Response status description
- * @property {string}   result.trace                 - For debug purposes
- * @property {number}   result.status                - Response status number
+ * @property {niuCloudConnector.Client} client                         - Client
+ * @property {Object}                   result                         - Response data
+ * @property {Object[]}                 result.items                   - Track items array
+ * @property {string}                   result.items.id                - Identification number
+ * @property {string}                   result.items.trackId           - Track identification number
+ * @property {number}                   result.items.startTime         - Start time in unix timestamp epoch format (13 digits)
+ * @property {number}                   result.items.endTime           - Stop time in unix timestamp epoch format (13 digits)
+ * @property {number}                   result.items.distance          - Distance in m
+ * @property {number}                   result.items.avespeed          - Average speed in km/h
+ * @property {number}                   result.items.ridingtime        - Riding time in minutes
+ * @property {string}                   result.items.type              - Type
+ * @property {string}                   result.items.date              - Date in the format yyyymmdd
+ * @property {Object}                   result.items.startPoint        - Start point
+ * @property {string}                   result.items.startPoint.lng    - Longitude in decimal degree (WGS 84)
+ * @property {string}                   result.items.startPoint.lat    - Latitude in decimal degree (WGS 84)
+ * @property {Object}                   result.items.lastPoint         - Start point
+ * @property {string}                   result.items.lastPoint.lng     - Longitude in decimal degree (WGS 84)
+ * @property {string}                   result.items.lastPoint.lat     - Latitude in decimal degree (WGS 84)
+ * @property {string}                   result.items.track_thumb       - URL to maps thumbnail
+ * @property {number}                   result.items.power_consumption - Power consumption
+ * @property {number}                   result.items.meet_count        - Meet count
  */
 
 /**
@@ -966,21 +993,17 @@ niuCloudConnector.Client.prototype.getTracks = function(options) {
 
 /**
  * @typedef {Promise} FirmwareVersion
- * @property {niuCloudConnector.Client} client      - Client
- * @property {Object}   result                      - Received response
- * @property {Object}   data                        - Response data
- * @property {string}   data.nowVersion             - Current version
- * @property {string}   data.version                - Current version
- * @property {string}   data.hardVersion            - Current hard version
- * @property {number}   data.ss_protocol_ver        - ?
- * @property {string}   data.byteSize               - Byte size
- * @property {number}   data.date                   - Date
- * @property {boolean}  data.isSupportUpdate        - Is the update mechanism supported?
- * @property {boolean}  data.needUpdate             - Is update necessary?
- * @property {string}   data.otaDescribe            - Over the air update description
- * @property {string}   result.desc                 - Response status description
- * @property {string}   result.trace                - For debug purposes
- * @property {number}   result.status               - Response status number
+ * @property {niuCloudConnector.Client} client                 - Client
+ * @property {Object}                   result                 - Response data
+ * @property {string}                   result.nowVersion      - Current version
+ * @property {string}                   result.version         - Current version
+ * @property {string}                   result.hardVersion     - Current hard version
+ * @property {number}                   result.ss_protocol_ver - ?
+ * @property {string}                   result.byteSize        - Byte size
+ * @property {number}                   result.date            - Date
+ * @property {boolean}                  result.isSupportUpdate - Is the update mechanism supported?
+ * @property {boolean}                  result.needUpdate      - Is update necessary?
+ * @property {string}                   result.otaDescribe     - Over the air update description
  */
 
 /**
@@ -1022,15 +1045,11 @@ niuCloudConnector.Client.prototype.getFirmwareVersion = function(options) {
 
 /**
  * @typedef {Promise} UpdateInfo
- * @property {niuCloudConnector.Client} client   - Client
- * @property {Object}   result                   - Received response
- * @property {Object}   data                     - Response data
- * @property {number}   data.csq                 - ?
- * @property {string}   data.centreCtrlBattery   - Centre control battery
- * @property {number}   data.date                - Current hard version
- * @property {string}   result.desc              - Response status description
- * @property {string}   result.trace             - For debug purposes
- * @property {number}   result.status            - Response status number
+ * @property {niuCloudConnector.Client} client                   - Client
+ * @property {Object}                   result                   - Response data
+ * @property {number}                   result.csq               - ?
+ * @property {string}                   result.centreCtrlBattery - Centre control battery
+ * @property {number}                   result.date              - Current hard version
  */
 
 /**

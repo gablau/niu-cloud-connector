@@ -22,8 +22,12 @@
   },
   "homepage": "https://github.com/gablau/niu-cloud-connector",
   "engines": {
-    "node": ">=18.0.0"
+    "node": ">=22.0.0"
   },
+  "files": [
+    "index.js",
+    "CHANGELOG.md"
+  ],
   "keywords": [
     "niu",
     "niu-cloud",
